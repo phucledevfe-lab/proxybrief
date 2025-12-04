@@ -3,7 +3,7 @@
         <div class="wrapper">
             <div class="footer-top">
                 <nav>
-                    <h3>Product</h3>
+                    <div class="footer-menu-title">Product</div>
                     <ul>
                         <li><a href="#">features</a></li>
                         <li><a href="#">pricing</a></li>
@@ -13,7 +13,7 @@
                     </ul>
                 </nav>
                 <nav>
-                    <h3>Company</h3>
+                    <div class="footer-menu-title">Company</div>
                     <ul>
                         <li><a href="#">about</a></li>
                         <li><a href="#">blog</a></li>
@@ -23,7 +23,7 @@
                     </ul>
                 </nav>
                 <nav>
-                    <h3>Resources</h3>
+                    <div class="footer-menu-title">Resources</div>
                     <ul>
                         <li><a href="#">documentation</a></li>
                         <li><a href="#">API reference</a></li>
@@ -33,7 +33,7 @@
                     </ul>
                 </nav>
                 <nav>
-                    <h3>Legal</h3>
+                    <div class="footer-menu-title">Legal</div>
                     <ul>
                         <li><a href="#">privacy</a></li>
                         <li><a href="#">terms</a></li>

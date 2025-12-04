@@ -1,12 +1,12 @@
-// Testimonials Slider - Scroll by groups
+// Testimonials Slider
 let currentSlide = 0;
 const sliderTrack = document.getElementById("sliderTrack");
-const slides = document.querySelectorAll(".slide");
-const totalSlides = slides.length;
+let slides = document.querySelectorAll(".slide");
+let totalSlides = slides.length;
 const dotsContainer = document.getElementById("sliderDots");
 let autoSlideInterval;
 
-// Detect how many slides to show based on screen size
+// Detect
 function getSlidesToShow() {
   if (window.innerWidth < 768) return 1; // Mobile: 1 card
   if (window.innerWidth < 1024) return 1; // Tablet: 1 card
@@ -189,14 +189,14 @@ if (sliderWrapper) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   // const baseURL = window.location.origin;
-  const API_BASE = "http://localhost/PF_HTMLCF/wordpress/wp-json/wp/v2";
+  const API_BASE = "https://proxyflowpxp.com/wp-json/wp/v2";
   const proxy_best = document.querySelector(".proxy-list");
 
   try {
     const providers = await fetch(`${API_BASE}/providers?per_page=100`);
     const pvd = await providers.json();
 
-    // Sắp xếp theo rating giảm dần
+    // Sx rating giảm dần
     pvd.sort((a, b) => {
       const ratingA = Number(a?.provider_data?.rating) || 0;
       const ratingB = Number(b?.provider_data?.rating) || 0;
@@ -206,7 +206,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     pvd.forEach((p, index) => {
       const pd = p.provider_data || {};
 
-      // Lấy data từ provider_data
+      // data provider_data
       const logo = pd.logo || "https://via.placeholder.com/150";
       const title = p.title?.rendered || "No title";
       const tags = pd.tags || [];
@@ -215,7 +215,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const price = Number(pd.price) || 0;
       const advanced = pd.advanced || [];
 
-      // Tạo HTML cho tags
+      // HTML tags
       const tagsHTML = tags
         .map(
           (tag) => `
@@ -244,7 +244,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       // const url =`${WP_HOME}/oxylabs/?provider_id=${p.id}`;
       const url = `${WP_HOME}/reviews/${encodeURIComponent(p.slug)}`;
 
-      // Tạo HTML cho provider card
+      // HTML provider card
       const bannerHTML = `
         <div class="proxy-item">
           <div class="proxy-left">
@@ -301,6 +301,136 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   } catch (error) {
     console.error("Lỗi khi fetch providers:", error);
-    proxy_best.innerHTML = `<p style="color: red;">Không thể tải dữ liệu providers. Vui lòng kiểm tra API.</p>`;
   }
 });
+
+// ========================== render post ==========================
+
+document.addEventListener("DOMContentLoaded",async()=>{
+
+  const API_BASE = "https://proxyflowpxp.com/wp-json/wp/v2";
+  const post_grid = document.querySelector(".guides-grid");
+
+  post_grid.innerHTML = "";
+
+  
+  try{
+    const res = await fetch(`${API_BASE}/cpt_posts`);
+    const post = await res.json();
+
+    post1 = post.sort(() => Math.random() - 0.5).slice(0, 6);
+
+    let out = "";
+
+    post1.forEach((p)=>{
+      const data = p.meta;
+      const tags = data?._post_tag;
+      const author = data?.post_date;
+      const title = p.title?.rendered;
+      const image = data?.post_image;
+      const sdesc = data?.post_sdesc;
+      const url1 = `${WP_HOME}/blog/${encodeURIComponent(p.slug)}`;
+
+       const tagsHTML = tags
+        .map(
+          (tag) => `
+          <span class="guide-tag">${tag}</span>
+        `
+        )
+        .join("");
+
+        
+      
+      out +=`
+      <div class="guide-card">
+          <img src="${image}" alt="Guide" class="guide-image">
+          <div class="guide-content">
+            <div class="guide-meta">
+              ${tagsHTML}
+              
+              <span class="guide-time">${author}</span>
+            </div>
+            <h3>${title}</h3>
+            <p>${sdesc}</p>
+            <a href="${url1}" class="guide-link">
+              Read guide
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+        
+      `;
+    });
+  post_grid.insertAdjacentHTML('beforeend', out);
+
+
+  }catch(error){
+    console.error("Loi khi fetch post",error);
+  }
+
+
+});
+
+
+
+//  ========================= fetch user review ==========================
+
+document.addEventListener("DOMContentLoaded", async()=>{
+
+  const BASE_API = `https://proxyflowpxp.com/wp-json/wp/v2/pages/6`;
+  const sliderTrack = document.getElementById("sliderTrack");
+
+  sliderTrack.innerHTML = "";
+  let out= "";
+
+  try{
+    const res = await fetch(`${BASE_API}`);
+    const data = await res.json(); 
+
+    const usr = data.home_reviews_data.home_reviews.user_reviews;
+
+    usr.forEach((u)=>{
+      
+      const rating = u.rating;     
+      const comment = u.comment;
+      const author = u.author_name;
+      const role = u.author_role;
+      const date = u.date;
+      const stars = "★".repeat(parseInt(rating)) + "☆".repeat(5 - parseInt(rating));
+
+      out +=`
+            <div class="slide">
+              <div class="testimonial-card">
+                <div class="testimonial-stars">${stars}</div>
+                <p class="testimonial-text">"${comment}"</p>
+                <div class="testimonial-author">
+                  <div class="author-avatar">${author.charAt(0)}</div>
+                  <div class="author-info">
+                    <h4>${author}</h4>
+                    <p>${role}</p>
+                  </div>
+                </div>
+              </div>
+            </div>`
+    })
+
+    sliderTrack.innerHTML = out;
+
+    // --- CẬP NHẬT SLIDES VÀ TỔNG SỐ ---
+    slides = document.querySelectorAll(".slide");
+    totalSlides = slides.length;
+
+    // Reset currentSlide
+    currentSlide = 0;
+
+    // Tạo dot dựa trên số slide thực tế
+    createDots();
+    updateSlider();
+    
+  }catch(err){
+    console.log("Fetch data khong thanh cong: ",err);
+  }
+
+});
+
+

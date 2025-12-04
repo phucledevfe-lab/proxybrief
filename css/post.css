@@ -67,7 +67,7 @@
 }
 
 .article-tag:hover {
-  background-color: oklch(68% .15 250 / 0.2);
+  background-color: oklch(68% 0.15 250 / 0.2);
 }
 
 .article-title {
@@ -167,9 +167,8 @@ figure.wp-block-image.size-large {
   border-radius: 8px;
   text-decoration: none;
   font-weight: 500;
-  border: 1px solid #E2E5E880;
-  box-shadow: 0 1px 2px #E2E5E880;
-
+  border: 1px solid #e2e5e880;
+  box-shadow: 0 1px 2px #e2e5e880;
 }
 
 .btn-back i {
@@ -177,7 +176,7 @@ figure.wp-block-image.size-large {
 }
 
 .btn-back:hover {
-  background-color: #68B5F5;
+  background-color: #68b5f5;
   border: 1px solid #449df0;
 }
 
@@ -279,7 +278,7 @@ figure.wp-block-image.size-large {
   font-weight: 600;
   color: #111827;
   margin-bottom: 8px;
-  transition: all .3s ease;
+  transition: all 0.3s ease;
 }
 
 .article-card:hover h3 {
@@ -459,8 +458,6 @@ figure.wp-block-image.size-large {
     grid-template-columns: repeat(2, 1fr);
     justify-items: start;
   }
-
- 
 }
 
 /* Mobile */

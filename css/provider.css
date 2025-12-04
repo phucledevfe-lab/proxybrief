@@ -6,7 +6,7 @@
 
 .card-wrapper {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 500px 1fr;
   align-items: center;
   column-gap: 50px;
 }
@@ -116,30 +116,19 @@
   text-align: center;
   background: #eceff28c;
   border-radius: 10px;
-  padding: 5px 0;
   border: 1px solid #dee0e3;
-}
-
-.stat-value {
-  font-size: 17px;
-  font-weight: 700;
 }
 
 .stat-label {
   color: #666;
-  font-size: 12px;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 14px;
+  font-size: 10px;
 }
 
 .btn {
   flex: 1;
   padding: 14px 26px;
   border: none;
-  border-radius: 12px;
+  border-radius: 5px;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -150,12 +139,12 @@
   gap: 8px;
 }
 
-.btn-primary {
+.btn-primary-provider {
   background: linear-gradient(160deg, #2b7fff 0%, #00b8db 100%);
   color: #fff;
 }
 
-.btn-primary:hover {
+.btn-primary-provider:hover {
   opacity: 0.9;
 }
 
@@ -812,7 +801,6 @@ section.oxyl-perfect.oxyl-card {
   }
 }
 
-
 /* ============= Performance Metrics Styles ============= */
 
 .oxyl-stats-grid {
@@ -918,9 +906,9 @@ section.oxyl-perfect.oxyl-card {
 .oxyl-card-circular .oxyl-stat-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;   /* hoặc flex-start đều được */
+  align-items: center; /* hoặc flex-start đều được */
   width: 100%;
-  text-align: left;      /* tránh bị inherit từ parent */
+  text-align: left; /* tránh bị inherit từ parent */
 }
 
 .oxyl-circular-container {
@@ -974,14 +962,30 @@ section.oxyl-perfect.oxyl-card {
   animation: dotFadeIn 0.8s ease-out backwards;
 }
 
-.oxyl-scatter-dots circle:nth-child(1) { animation-delay: 0.05s; }
-.oxyl-scatter-dots circle:nth-child(2) { animation-delay: 0.1s; }
-.oxyl-scatter-dots circle:nth-child(3) { animation-delay: 0.15s; }
-.oxyl-scatter-dots circle:nth-child(4) { animation-delay: 0.2s; }
-.oxyl-scatter-dots circle:nth-child(5) { animation-delay: 0.25s; }
-.oxyl-scatter-dots circle:nth-child(6) { animation-delay: 0.3s; }
-.oxyl-scatter-dots circle:nth-child(7) { animation-delay: 0.35s; }
-.oxyl-scatter-dots circle:nth-child(8) { animation-delay: 0.4s; }
+.oxyl-scatter-dots circle:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.oxyl-scatter-dots circle:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.oxyl-scatter-dots circle:nth-child(3) {
+  animation-delay: 0.15s;
+}
+.oxyl-scatter-dots circle:nth-child(4) {
+  animation-delay: 0.2s;
+}
+.oxyl-scatter-dots circle:nth-child(5) {
+  animation-delay: 0.25s;
+}
+.oxyl-scatter-dots circle:nth-child(6) {
+  animation-delay: 0.3s;
+}
+.oxyl-scatter-dots circle:nth-child(7) {
+  animation-delay: 0.35s;
+}
+.oxyl-scatter-dots circle:nth-child(8) {
+  animation-delay: 0.4s;
+}
 
 @keyframes dotFadeIn {
   from {
@@ -1000,20 +1004,20 @@ section.oxyl-perfect.oxyl-card {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  
+
   .oxyl-stat-card {
     padding: 20px;
   }
-  
+
   .oxyl-stat-value {
     font-size: 40px;
   }
-  
+
   .oxyl-circular-container {
     width: 140px;
     height: 140px;
   }
-  
+
   .oxyl-circular-value {
     font-size: 32px;
   }
@@ -1036,8 +1040,6 @@ section.oxyl-perfect.oxyl-card {
 .oxyl-card-bar .oxyl-stat-value {
   margin-bottom: 10px !important;
 }
-
-
 
 /* ---------- Security & Support ---------- */
 section#security {
@@ -1769,4 +1771,13 @@ section#faq {
     gap: 20px;
     align-items: stretch;
   }
+}
+
+.content-post {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #e6e8ef;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  padding: 32px 36px;
+  margin-bottom: 36px;
 }

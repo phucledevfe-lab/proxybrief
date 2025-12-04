@@ -18,7 +18,7 @@
           </div>
           <h1 class="text-xs">Your Trusted Guide to All Things Proxy</h1>
           <p>
-            Make the right proxy decisions with our <a href="#">honest provider reviews</a>,
+            Make the right proxy decisions with our honest provider reviews,
             data-driven research, and in-depth educational content on everything related to proxy servers.
           </p>
           <div class="hero-buttons">
@@ -26,7 +26,7 @@
               Get Started Free
               <i class="fa-solid fa-arrow-right"></i>
             </button>
-            <button class="btn btn-outline">View Proxy Reviews</button>
+            <button class="btn-home btn-outline">View Proxy Reviews</button>
           </div>
           <div class="hero-stats">
             <div class="hero-stat">

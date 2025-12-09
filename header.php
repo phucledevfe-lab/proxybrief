@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ProxyFlow</title>
     <?php wp_head(); ?>
 </head>
 
@@ -20,19 +19,21 @@
                 <div class="header-menu">
                     <nav>
                         <ul>
-                            <li><a href="#">proxies</a></li>
-                            <li><a href="#">solutions</a></li>
-                            <li><a href="#">guides</a></li>
+                            <li><a href="<?php echo home_url('/'); ?>">proxies</a></li>
                             <li><a href="<?php echo home_url('/reviews'); ?>">reviews</a></li>
                             <li><a href="<?php echo home_url('/blog'); ?>">blog</a></li>
-                            <li><a href="#">pricing</a></li>
                         </ul>
                     </nav>
                 </div>
 
                 <div class="header-search">
-                    <form action="<?php echo home_url('/'); ?>" method="get" class="search-form">
-                        <input type="text" name="s" placeholder="Search..." class="search-input"
+                    <form action="<?php echo home_url('/'); ?>" method="get" class="search-form" autocomplete="off">
+                        <input
+                            type="text"
+                            name="s"
+                            placeholder="Search..."
+                            class="search-input"
+                            autocomplete="off"
                             value="<?php echo get_search_query(); ?>">
                         <button type="submit" class="search-button">
                             <i class="fa-solid fa-magnifying-glass"></i>
@@ -57,17 +58,14 @@
         <div class="mobile-menu" id="mobileMenu">
             <nav>
                 <ul>
-                    <li><a onclick="closeMobileMenu()" href="#">proxies</a></li>
-                    <li><a onclick="closeMobileMenu()" href="#">solutions</a></li>
-                    <li><a onclick="closeMobileMenu()" href="#">guides</a></li>
-                    <li><a onclick="closeMobileMenu()" href="#">reviews</a></li>
+                    <li><a onclick="closeMobileMenu()" href="<?php echo esc_url(home_url('/')) ?>">proxies</a></li>
+                    <li><a onclick="closeMobileMenu()" href="<?php echo esc_url(home_url('/reviews')) ?>">reviews</a></li>
                     <li><a onclick="closeMobileMenu()" href="<?php echo home_url('/blog'); ?>">blog</a></li>
-                    <li><a onclick="closeMobileMenu()" href="#">pricing</a></li>
                 </ul>
             </nav>
             <div class="mobile-menu-buttons">
-                <a href="#" class="btn btn-sign-in">sign in</a>
-                <a href="#" class="btn btn-start-free">Start Free Trial</a>
+                <a href="<?php echo esc_url(home_url('/')) ?>" class="btn btn-sign-in">sign in</a>
+                <a href="<?php echo esc_url(home_url('/')) ?>" class="btn btn-start-free">Start Free Trial</a>
             </div>
         </div>
     </header>

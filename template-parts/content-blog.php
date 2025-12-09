@@ -11,9 +11,9 @@
         <!-- Table of Contents -->
         <aside class="left-content">
             <div class="toc">
-                <h3>
-                    <i class="fa-solid fa-list" style="color: blue"></i>&nbsp;&nbsp;Table of Contents
-                </h3>
+                <div class="toc-title">
+                    <i class="fa-solid fa-list" style="color: #449df0"></i>&nbsp;&nbsp;Table of Contents
+                </div>
                 <ul id="toc-list">
                     <!-- Will be populated by JavaScript -->
                 </ul>
@@ -23,11 +23,7 @@
         <!-- Article -->
         <article class="right-content">
             <!-- Breadcrumb -->
-            <div class="breadcrumb">
-                <a href="<?php echo home_url('/'); ?>" style="color: black; text-decoration: none;">Home</a> /
-                <a href="<?php echo home_url('/blog'); ?>" style="color: black; text-decoration: none;">Blog</a> /
-                <span style="color: black"><?php the_title(); ?></span>
-            </div>
+            <?php if (function_exists("rank_math_the_breadcrumbs")) rank_math_the_breadcrumbs(); ?>
 
             <div class="single-header">
                 <?php
@@ -49,12 +45,6 @@
                 </div>
             </div>
 
-            <div class="share-buttons">
-                <button>
-                    <i class="fa-brands fa-facebook-f"></i><span>&nbsp;&nbsp;&nbsp;Share Article</span>
-                </button>
-            </div>
-
             <div class="toc-mobile">
                 <button class="toc-toggle">
                     <i class="fa-solid fa-list"></i> Show Table of Contents
@@ -70,6 +60,282 @@
                 <?php the_content(); ?>
             </div>
 
+            <!-- Author Box (Simple Version) -->
+            <?php
+            global $post;
+            $author_id = $post->post_author; // Lấy trực tiếp từ post
+
+            // Clear cache user trước
+            clean_user_cache($author_id);
+
+            // Get fresh data
+            $user = get_userdata($author_id);
+            $author_name = $user ? ($user->display_name ?: $user->user_login) : 'Unknown';
+            $author_bio = get_the_author_meta('description', $author_id);
+            $author_avatar = get_avatar_url($author_id, ['size' => 80]);
+
+            // Count posts - force fresh query
+            $author_posts_count = count_user_posts($author_id, 'post', true);
+
+            // Get user registered date - fix Unix epoch issue
+            $user_registered = $user->user_registered;
+            if (empty($user_registered) || $user_registered == '0000-00-00 00:00:00') {
+                $user_registered = current_time('mysql'); // Fallback to current time
+            }
+            ?>
+
+            <div class="author-box">
+                <div class="author-box-content">
+                    <div class="author-avatar">
+                        <img src="<?php echo esc_url($author_avatar); ?>" alt="<?php echo esc_attr($author_name); ?>">
+                    </div>
+                    <div class="author-info">
+                        <h3 class="author-name"><?php echo esc_html($author_name); ?></h3>
+                        <p class="author-bio"><?php echo esc_html($author_bio); ?></p>
+                        <div class="author-meta">
+                            <span class="meta-item">
+                                <i class="fa-solid fa-newspaper"></i>
+                                <?php echo number_format($author_posts_count); ?> Articles
+                            </span>
+                            <span class="meta-item">
+                                <i class="fa-solid fa-calendar"></i>
+                                Joined <?php
+                                        $registered = strtotime($user_registered);
+                                        if ($registered > 0 && $registered < 2147483647) { // Valid Unix timestamp
+                                            echo date('M Y', $registered);
+                                        } else {
+                                            echo 'Recently'; // Fallback
+                                        }
+                                        ?>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                /* Author Box - Simple & Compact */
+                .author-box {
+                    margin: 40px 0;
+                    padding: 25px;
+                    background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+                    border: 2px solid #e0f2fe;
+                    border-radius: 12px;
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                .author-box::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 3px;
+                    background: linear-gradient(90deg, #449df0 0%, #64b5f6 100%);
+                }
+
+                .author-box-content {
+                    display: flex;
+                    gap: 20px;
+                    align-items: flex-start;
+                }
+
+                .author-avatar {
+                    flex-shrink: 0;
+                }
+
+                .author-avatar img {
+                    width: 80px;
+                    height: 48px;
+                    border-radius: 50%;
+                    border: 3px solid #449df0;
+                    box-shadow: 0 4px 12px rgba(68, 157, 240, 0.15);
+                    object-fit: cover;
+                }
+
+                .author-info {
+                    flex: 1;
+                }
+
+                .author-name {
+                    font-size: 20px;
+                    font-weight: 700;
+                    color: #1a1a1a;
+                    margin: 0 0 3px 0;
+                    line-height: 1.2;
+                }
+
+                .author-role {
+                    font-size: 13px;
+                    color: #449df0;
+                    font-weight: 600;
+                    margin: 0 0 12px 0;
+                }
+
+                .author-bio {
+                    margin: 0 0 12px 0;
+                    line-height: 1.6;
+                    color: #555;
+                    font-size: 14px;
+                }
+
+                .author-meta {
+                    display: flex;
+                    gap: 15px;
+                    flex-wrap: wrap;
+                }
+
+                .meta-item {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 13px;
+                    color: #666;
+                }
+
+                .meta-item i {
+                    color: #449df0;
+                    font-size: 14px;
+                }
+
+                /* Responsive */
+                @media (max-width: 768px) {
+                    .author-box {
+                        padding: 20px;
+                    }
+
+                    .author-box-content {
+                        flex-direction: column;
+                        align-items: center;
+                        text-align: center;
+                    }
+
+                    .author-name {
+                        font-size: 18px;
+                    }
+
+                    .author-meta {
+                        justify-content: center;
+                    }
+                }
+            </style>
+
+            <!-- FAQ Section cho Blog -->
+            <?php
+            $faq_data = get_post_meta(get_the_ID(), '_provider_faq', true);
+            $faq_items = $faq_data ? maybe_unserialize($faq_data) : array();
+
+            if (!empty($faq_items)): ?>
+                <div class="blog-faq-section" style="margin-top: 40px;">
+                    <h2 style="font-size: 28px; margin-bottom: 20px;">
+                        <i class="fa-regular fa-circle-question" style="color: #449df0;"></i>
+                        Frequently Asked Questions
+                    </h2>
+
+                    <div class="blog-faq-list">
+                        <?php foreach ($faq_items as $faq): ?>
+                            <article class="blog-faq-item">
+                                <h3 class="blog-faq-question">
+                                    <span><?php echo esc_html($faq['question']); ?></span>
+                                    <span class="blog-toggle-icon">
+                                        <i class="fa-solid fa-chevron-down"></i>
+                                    </span>
+                                </h3>
+                                <div class="blog-faq-answer-container">
+                                    <div class="blog-faq-answer-content">
+                                        <p class="blog-faq-answer"><?php echo esc_html($faq['answer']); ?></p>
+                                    </div>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <style>
+                    /* Blog FAQ Styles */
+                    .blog-faq-section {
+                        padding: 30px 0;
+                        border-top: 1px solid #e0e0e0;
+                    }
+
+                    .blog-faq-list {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 15px;
+                    }
+
+                    .blog-faq-item {
+                        border: 1px solid #e0e0e0;
+                        border-radius: 8px;
+                        overflow: hidden;
+                        transition: all 0.3s ease;
+                    }
+
+                    .blog-faq-item:hover {
+                        border-color: #449df0;
+                        box-shadow: 0 2px 8px rgba(68, 157, 240, 0.1);
+                    }
+
+                    .blog-faq-question {
+                        padding: 20px;
+                        margin: 0;
+                        cursor: pointer;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        font-size: 18px;
+                        font-weight: 600;
+                        background: #f9f9f9;
+                        transition: all 0.3s ease;
+                    }
+
+                    .blog-faq-question:hover {
+                        background: #f0f6fc;
+                        color: #449df0;
+                    }
+
+                    .blog-toggle-icon {
+                        transition: transform 0.3s ease;
+                        color: #449df0;
+                    }
+
+                    .blog-faq-item.active-faq .blog-toggle-icon {
+                        transform: rotate(180deg);
+                    }
+
+                    .blog-faq-answer-container {
+                        max-height: 0;
+                        overflow: hidden;
+                        transition: max-height 0.3s ease;
+                    }
+
+                    .blog-faq-item.active-faq .blog-faq-answer-container {
+                        max-height: 500px;
+                    }
+
+                    .blog-faq-answer-content {
+                        padding: 20px;
+                        background: white;
+                    }
+
+                    .blog-faq-answer {
+                        margin: 0;
+                        line-height: 1.6;
+                        color: #333;
+                    }
+                </style>
+
+                <script>
+                    document.querySelectorAll('.blog-faq-question').forEach((question) => {
+                        question.addEventListener('click', function() {
+                            const faqItem = this.closest('.blog-faq-item');
+                            faqItem.classList.toggle('active-faq');
+                        });
+                    });
+                </script>
+            <?php endif; ?>
+
             <div class="back-btn">
                 <a href="<?php echo home_url('/blog'); ?>" class="btn-back">
                     <i class="fa-solid fa-arrow-left"></i>&nbsp;&nbsp;&nbsp;Back to Blog
@@ -77,6 +343,8 @@
             </div>
         </article>
     </div>
+</section>
+</div>
 </section>
 
 <!-- Related Articles -->
@@ -153,8 +421,71 @@
     </div>
 </section>
 
+<style>
+    /* TOC Styling - Phân cấp H2 và H3 */
+    #toc-list li,
+    #toc-list-mobile li {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* H2 - Main headings */
+    #toc-list li:not(.toc-sub),
+    #toc-list-mobile li:not(.toc-sub) {
+        padding: 8px 0;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    #toc-list li:not(.toc-sub) a,
+    #toc-list-mobile li:not(.toc-sub) a {
+        color: #1d2327;
+        text-decoration: none;
+        transition: color 0.2s;
+        display: block;
+    }
+
+    #toc-list li:not(.toc-sub) a:hover,
+    #toc-list-mobile li:not(.toc-sub) a:hover {
+        color: #449df0;
+    }
+
+    /* H3 - Sub headings (thụt vào, chữ nhỏ hơn) */
+    #toc-list li.toc-sub,
+    #toc-list-mobile li.toc-sub {
+        padding: 6px 0 6px 6px;
+        /* Thụt vào 20px */
+        font-size: 13px;
+        /* Chữ nhỏ hơn H2 */
+        font-weight: 400;
+        /* Font weight nhẹ hơn */
+    }
+
+    #toc-list li.toc-sub a,
+    #toc-list-mobile li.toc-sub a {
+        color: #666;
+        text-decoration: none;
+        transition: color 0.2s;
+        display: block;
+    }
+
+    #toc-list li.toc-sub a:hover,
+    #toc-list-mobile li.toc-sub a:hover {
+        color: #449df0;
+    }
+
+    /* Icon cho H3 (optional) */
+    #toc-list li.toc-sub a::before,
+    #toc-list-mobile li.toc-sub a::before {
+        content: "└ ";
+        color: #999;
+        margin-right: 5px;
+    }
+</style>
+
 <script>
-    // Generate Table of Contents
+    // Generate Table of Contents - Bao gồm H2 và H3
     function generateTOC() {
         const tocListDesktop = document.querySelector('#toc-list');
         const tocListMobile = document.querySelector('#toc-list-mobile');
@@ -162,6 +493,7 @@
 
         if (!article || !tocListDesktop || !tocListMobile) return;
 
+        // Lấy cả H2 và H3
         const headings = article.querySelectorAll('h2, h3');
 
         if (headings.length === 0) {
@@ -177,24 +509,69 @@
             const level = heading.tagName.toLowerCase();
             const text = heading.textContent.trim();
 
+            // Generate unique ID
             const id = heading.id || text
                 .toLowerCase()
                 .replace(/\s+/g, '-')
                 .replace(/[^\w\-]+/g, '') + '-' + index;
             heading.id = id;
 
+            // Create list item
             const li = document.createElement('li');
-            li.className = level === 'h3' ? 'toc-sub' : '';
+
+            // Add class 'toc-sub' cho H3
+            if (level === 'h3') {
+                li.className = 'toc-sub';
+            }
+
             li.innerHTML = `<a href="#${id}">${text}</a>`;
 
+            // Add to both desktop and mobile TOC
             tocListDesktop.appendChild(li.cloneNode(true));
             tocListMobile.appendChild(li);
+        });
+
+        // GỌI SMOOTH SCROLL SAU KHI GENERATE TOC XONG
+        initSmoothScroll();
+    }
+
+    // Smooth scroll function
+    function initSmoothScroll() {
+        document.querySelectorAll('#toc-list a, #toc-list-mobile a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                const targetId = this.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+
+                if (targetElement) {
+                    // Tính toán offset (điều chỉnh nếu có header sticky)
+                    const offset = 80; // Khoảng cách từ top (px)
+                    const elementPosition = targetElement.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - offset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+
+                    // Đóng mobile TOC sau khi click
+                    const tocContent = document.querySelector('.toc-content');
+                    const tocBtn = document.querySelector('.toc-toggle');
+                    if (tocContent && tocContent.classList.contains('show')) {
+                        tocContent.classList.remove('show');
+                        if (tocBtn) {
+                            tocBtn.innerHTML = '<i class="fa-solid fa-list"></i> Show Table of Contents';
+                        }
+                    }
+                }
+            });
         });
     }
 
     // Toggle TOC mobile
     document.addEventListener('DOMContentLoaded', function() {
-        generateTOC();
+        generateTOC(); // Này sẽ tự động gọi initSmoothScroll() bên trong
 
         const tocBtn = document.querySelector('.toc-toggle');
         const tocContent = document.querySelector('.toc-content');

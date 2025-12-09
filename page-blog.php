@@ -9,49 +9,53 @@ get_header();
 // Pagination
 $paged = (get_query_var('paged')) ? get_query_var('paged') : 1;
 
-// Get selected category from URL
+// Get filters from URL
 $selected_category = isset($_GET['cat']) ? intval($_GET['cat']) : 0;
 
 // Lấy ID của category "Provider Review"
 $provider_review_cat = get_category_by_slug('provider-review');
 $provider_cat_id = $provider_review_cat ? $provider_review_cat->term_id : 0;
 
-// Query args - LOẠI TRỪ POSTS CÓ CATEGORY "PROVIDER REVIEW"
+// Lấy tất cả category con của Provider Review
+$provider_children = get_term_children($provider_cat_id, 'category');
+$exclude_cats = array_merge(array($provider_cat_id), $provider_children);
+
+// Query args - LOẠI TRỪ Provider Review và các category con
 $args = array(
   'post_type' => 'post',
-  'posts_per_page' => 6,
+  'posts_per_page' => 9,
   'paged' => $paged,
-  'category__not_in' => array($provider_cat_id), // LOẠI TRỪ PROVIDER REVIEW
+  'category__not_in' => $exclude_cats, // LOẠI TRỪ Provider Review và con
 );
 
-// Add category filter if selected
+// Add category filter nếu có chọn
 if ($selected_category > 0) {
   $args['cat'] = $selected_category;
 }
 
 $blog_query = new WP_Query($args);
 
-// Get all categories - LOẠI TRỪ "PROVIDER REVIEW"
+// Get categories - LOẠI TRỪ Provider Review và các con
 $categories = get_categories(array(
   'hide_empty' => true,
-  'exclude' => array($provider_cat_id) // Không hiển thị Provider Review trong filter
+  'exclude' => $exclude_cats // Loại trừ Provider Review và tất cả con
 ));
 ?>
 
 <!-- Main content -->
 <main class="main-blog">
-  <div class="wrapper">
-    <nav class="breadcrumb">
-      <a href="<?php echo home_url('/'); ?>" style="color: black; text-decoration: none;">Home</a> /
-      <a href="<?php echo home_url('/blog'); ?>" style="color: black; text-decoration: none;">Blog</a>
-    </nav>
-
-    <div class="content-header">
-      <div class="content-tiltle">Blog</div>
-      <p class="content-description">
-        Stay updated with the latest news, tutorials, and insights about proxies, VPNs, and web scraping.
-      </p>
+  <div class="head_content">
+    <div class="head_wrapper" style="max-width: 1400px; margin: auto; padding: 0 20px;">
+      <?php if (function_exists("rank_math_the_breadcrumbs")) rank_math_the_breadcrumbs(); ?>
+      <div class="content-header">
+        <h1 class="content-tiltle">Blog</h1>
+        <p class="content-description">
+          Stay updated with the latest news, tutorials, and insights about proxies, VPNs, and web scraping.
+        </p>
+      </div>
     </div>
+  </div>
+  <div class="wrapper">
 
     <div class="content-cate">
       <div class="content-title">Categories:</div>
@@ -93,12 +97,25 @@ $categories = get_categories(array(
             }
 
             $read_time = ceil(str_word_count(strip_tags(get_the_content())) / 200);
+
+            // Get primary category
+            $categories = get_the_category();
+            $primary_category = !empty($categories) ? $categories[0] : null;
             ?>
 
             <div class="blog-card">
               <a href="<?php the_permalink(); ?>">
                 <div class="blog-image">
                   <img src="<?php echo esc_url($featured_image); ?>" alt="<?php the_title(); ?>" />
+
+                  <!-- Category tag ở góc trên bên phải -->
+                  <?php if ($primary_category): ?>
+                    <div class="category-tag">
+                      <?php echo esc_html($primary_category->name); ?>
+                    </div>
+                  <?php endif; ?>
+
+                  <!-- Tags ở góc dưới bên trái -->
                   <?php if ($tags): ?>
                     <div class="tag-list">
                       <?php foreach (array_slice($tags, 0, 2) as $tag): ?>

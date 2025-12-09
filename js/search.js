@@ -1,54 +1,68 @@
 // ============================================
-// PROXYFLOW SEARCH SYSTEM - MULTI ENDPOINT
+// PROXYFLOW SEARCH SYSTEM - WORDPRESS NATIVE
 // ============================================
 
 class ProxySearch {
   constructor() {
-    this.API_PROVIDERS = 'https://proxyflowpxp.com/wp-json/wp/v2/providers';
-    this.API_BLOG = 'https://proxyflowpxp.com/wp-json/wp/v2/cpt_posts';
-    
+    // Use WordPress REST API - Get base URL dynamically
+    this.API_SEARCH = this.getRestUrl();
+
     this.state = {
-      query: '',
+      query: "",
       providerResults: [],
       blogResults: [],
-      allProviders: [],
-      allBlogs: [],
       isLoading: false,
       isOpen: false,
       selectedIndex: -1,
       error: null,
-      cache: {}
+      cache: {},
     };
-    
+
     this.debounceTimer = null;
     this.MIN_CHARS = 3;
-    this.MAX_RESULTS_PER_SECTION = 5;
-    this.DEBOUNCE_TIME = 500;
-    
+    this.DEBOUNCE_TIME = 300;
+
     this.init();
   }
 
-  // Khởi tạo
-  async init() {
-    this.cacheElements();
-    this.attachEvents();
-    await this.fetchAllData();
+  getRestUrl() {
+    // Method 1: Use localized script (BEST)
+    if (typeof proxyflowSearch !== "undefined" && proxyflowSearch.apiUrl) {
+      return proxyflowSearch.apiUrl;
+    }
+
+    // Method 2: Use WordPress REST settings
+    if (typeof wpApiSettings !== "undefined" && wpApiSettings.root) {
+      return wpApiSettings.root + "proxyflow/v1/search";
+    }
+
+    // Method 3: Fallback - construct manually
+    const baseUrl = window.location.origin;
+    return baseUrl + "/wp-json/proxyflow/v1/search";
   }
 
-  // Cache các DOM elements
+  init() {
+    this.cacheElements();
+    this.attachEvents();
+    console.log("Search initialized. API URL:", this.API_SEARCH);
+  }
+
   cacheElements() {
-    this.searchInput = document.querySelector('.search-input');
-    this.searchForm = document.querySelector('.search-form');
-    this.searchButton = document.querySelector('.search-button');
-    
-    // Tạo dropdown box
+    this.searchInput = document.querySelector(".search-input");
+    this.searchForm = document.querySelector(".search-form");
+    this.searchButton = document.querySelector(".search-button");
+
+    if (!this.searchInput || !this.searchForm) {
+      console.error("Search elements not found!");
+      return;
+    }
+
     this.createDropdown();
   }
 
-  // Tạo dropdown HTML
   createDropdown() {
-    const dropdown = document.createElement('div');
-    dropdown.className = 'search-dropdown';
+    const dropdown = document.createElement("div");
+    dropdown.className = "search-dropdown";
     dropdown.innerHTML = `
       <div class="search-dropdown-content">
         <div class="search-loading">
@@ -56,7 +70,6 @@ class ProxySearch {
           <span>Searching...</span>
         </div>
         <div class="search-results">
-          <!-- Providers Section -->
           <div class="search-section" id="providers-section">
             <div class="search-section-header">
               <i class="fa-solid fa-server"></i>
@@ -65,7 +78,6 @@ class ProxySearch {
             <div class="search-section-results" id="providers-results"></div>
           </div>
           
-          <!-- Blog Section -->
           <div class="search-section" id="blog-section">
             <div class="search-section-header">
               <i class="fa-solid fa-newspaper"></i>
@@ -82,52 +94,29 @@ class ProxySearch {
         <div class="search-error">
           <i class="fa-solid fa-triangle-exclamation"></i>
           <p>Something went wrong</p>
+          <span class="error-details"></span>
         </div>
       </div>
     `;
-    
-    this.searchForm.style.position = 'relative';
+
+    this.searchForm.style.position = "relative";
     this.searchForm.appendChild(dropdown);
     this.dropdown = dropdown;
-    this.providersContainer = dropdown.querySelector('#providers-results');
-    this.blogContainer = dropdown.querySelector('#blog-results');
-    this.providersSection = dropdown.querySelector('#providers-section');
-    this.blogSection = dropdown.querySelector('#blog-section');
+    this.providersContainer = dropdown.querySelector("#providers-results");
+    this.blogContainer = dropdown.querySelector("#blog-results");
+    this.providersSection = dropdown.querySelector("#providers-section");
+    this.blogSection = dropdown.querySelector("#blog-section");
+    this.errorDetails = dropdown.querySelector(".error-details");
   }
 
-  // Fetch tất cả data từ 2 APIs
-  async fetchAllData() {
-    try {
-      const [providersRes, blogsRes] = await Promise.all([
-        fetch(this.API_PROVIDERS),
-        fetch(this.API_BLOG)
-      ]);
-      
-      if (!providersRes.ok || !blogsRes.ok) {
-        throw new Error('Failed to fetch data');
-      }
-      
-      this.state.allProviders = await providersRes.json();
-      this.state.allBlogs = await blogsRes.json();
-      
-      console.log('✅ Loaded providers:', this.state.allProviders.length);
-      console.log('✅ Loaded blogs:', this.state.allBlogs.length);
-    } catch (error) {
-      console.error('❌ Error fetching data:', error);
-      this.state.error = error.message;
-    }
-  }
-
-  // Attach event listeners
   attachEvents() {
-    this.searchInput.addEventListener('input', (e) => this.handleInput(e));
-    this.searchInput.addEventListener('focus', () => this.handleFocus());
-    this.searchForm.addEventListener('submit', (e) => this.handleSubmit(e));
-    this.searchInput.addEventListener('keydown', (e) => this.handleKeyboard(e));
-    document.addEventListener('click', (e) => this.handleClickOutside(e));
+    this.searchInput.addEventListener("input", (e) => this.handleInput(e));
+    this.searchInput.addEventListener("focus", () => this.handleFocus());
+    this.searchForm.addEventListener("submit", (e) => this.handleSubmit(e));
+    this.searchInput.addEventListener("keydown", (e) => this.handleKeyboard(e));
+    document.addEventListener("click", (e) => this.handleClickOutside(e));
   }
 
-  // Xử lý input
   handleInput(e) {
     const query = e.target.value.trim();
     this.state.query = query;
@@ -147,7 +136,9 @@ class ProxySearch {
 
   handleFocus() {
     if (this.state.query.length >= this.MIN_CHARS) {
-      const hasResults = this.state.providerResults.length > 0 || this.state.blogResults.length > 0;
+      const hasResults =
+        this.state.providerResults.length > 0 ||
+        this.state.blogResults.length > 0;
       if (hasResults) this.openDropdown();
     }
   }
@@ -161,26 +152,26 @@ class ProxySearch {
 
   handleKeyboard(e) {
     if (!this.state.isOpen) return;
-
-    const totalResults = this.state.providerResults.length + this.state.blogResults.length;
+    const totalResults =
+      this.state.providerResults.length + this.state.blogResults.length;
     if (totalResults === 0) return;
 
-    switch(e.key) {
-      case 'ArrowDown':
+    switch (e.key) {
+      case "ArrowDown":
         e.preventDefault();
         this.navigateDown(totalResults);
         break;
-      case 'ArrowUp':
+      case "ArrowUp":
         e.preventDefault();
         this.navigateUp(totalResults);
         break;
-      case 'Enter':
+      case "Enter":
         e.preventDefault();
         if (this.state.selectedIndex >= 0) {
           this.selectCurrentItem();
         }
         break;
-      case 'Escape':
+      case "Escape":
         this.closeDropdown();
         this.searchInput.blur();
         break;
@@ -202,23 +193,22 @@ class ProxySearch {
   }
 
   updateSelectedItem() {
-    const allItems = this.dropdown.querySelectorAll('.search-result-item');
+    const allItems = this.dropdown.querySelectorAll(".search-result-item");
     allItems.forEach((item, index) => {
       if (index === this.state.selectedIndex) {
-        item.classList.add('selected');
-        item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        item.classList.add("selected");
+        item.scrollIntoView({ block: "nearest", behavior: "smooth" });
       } else {
-        item.classList.remove('selected');
+        item.classList.remove("selected");
       }
     });
   }
 
   selectCurrentItem() {
-    const allItems = this.dropdown.querySelectorAll('.search-result-item');
+    const allItems = this.dropdown.querySelectorAll(".search-result-item");
     const selectedItem = allItems[this.state.selectedIndex];
     if (selectedItem) {
-      const link = selectedItem.dataset.link;
-      window.location.href = link;
+      window.location.href = selectedItem.dataset.link;
     }
   }
 
@@ -228,12 +218,11 @@ class ProxySearch {
     }
   }
 
-  // Perform search
-  performSearch(query) {
+  async performSearch(query) {
     const cacheKey = query.toLowerCase();
-    
+
     if (this.state.cache[cacheKey]) {
-      console.log('📦 Using cached results');
+      console.log("Using cached results");
       const cached = this.state.cache[cacheKey];
       this.state.providerResults = cached.providers;
       this.state.blogResults = cached.blogs;
@@ -241,35 +230,51 @@ class ProxySearch {
       return;
     }
 
-    const queryLower = query.toLowerCase();
-    
-    // Filter providers
-    const filteredProviders = this.state.allProviders.filter(provider => {
-      const title = provider.title?.rendered?.toLowerCase() || '';
-      const summary = provider.provider_data?.summary?.toLowerCase() || '';
-      return title.includes(queryLower) || summary.includes(queryLower);
-    }).slice(0, this.MAX_RESULTS_PER_SECTION);
+    try {
+      const url = this.API_SEARCH + "?query=" + encodeURIComponent(query);
+      console.log("Fetching:", url);
 
-    // Filter blogs
-    const filteredBlogs = this.state.allBlogs.filter(blog => {
-      const title = blog.title?.rendered?.toLowerCase() || '';
-      const desc = blog.meta?.post_sdesc?.toLowerCase() || '';
-      return title.includes(queryLower) || desc.includes(queryLower);
-    }).slice(0, this.MAX_RESULTS_PER_SECTION);
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
 
-    this.state.providerResults = filteredProviders;
-    this.state.blogResults = filteredBlogs;
-    
-    // Cache results
-    this.state.cache[cacheKey] = {
-      providers: filteredProviders,
-      blogs: filteredBlogs
-    };
+      console.log("Response status:", response.status);
 
-    this.renderResults();
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Response error:", errorText);
+        throw new Error(
+          "Search failed: " + response.status + " - " + response.statusText
+        );
+      }
+
+      const data = await response.json();
+      console.log("Search data received:", data);
+
+      this.state.providerResults = data.providers || [];
+      this.state.blogResults = data.blogs || [];
+
+      // Cache results
+      this.state.cache[cacheKey] = {
+        providers: this.state.providerResults,
+        blogs: this.state.blogResults,
+      };
+
+      this.renderResults();
+
+      console.log("Search results:", {
+        providers: this.state.providerResults.length,
+        blogs: this.state.blogResults.length,
+      });
+    } catch (error) {
+      console.error("Search error:", error);
+      this.showError(error.message);
+    }
   }
 
-  // Render results
   renderResults() {
     this.state.isLoading = false;
     const hasProviders = this.state.providerResults.length > 0;
@@ -285,160 +290,185 @@ class ProxySearch {
     this.hideEmpty();
     this.hideError();
 
-    // Render providers
     if (hasProviders) {
-      this.providersSection.style.display = 'block';
+      this.providersSection.style.display = "block";
       this.renderProviders();
     } else {
-      this.providersSection.style.display = 'none';
+      this.providersSection.style.display = "none";
     }
 
-    // Render blogs
     if (hasBlog) {
-      this.blogSection.style.display = 'block';
+      this.blogSection.style.display = "block";
       this.renderBlogs();
     } else {
-      this.blogSection.style.display = 'none';
+      this.blogSection.style.display = "none";
     }
   }
 
-  // Render providers
   renderProviders() {
-    const html = this.state.providerResults.map((provider, index) => {
-      const title = provider.title?.rendered || 'Untitled';
-      const summary = provider.provider_data?.summary || '';
-      const link = provider.link || '#';
-      const logo = provider.provider_data?.logo || '';
-      const rating = provider.provider_data?.rating || 0;
-      const price = provider.provider_data?.price || 0;
-      const highlightedTitle = this.highlightText(title, this.state.query);
+    const html = this.state.providerResults
+      .map((provider, index) => {
+        const highlightedTitle = this.highlightText(
+          provider.title,
+          this.state.query
+        );
+        const rating = parseFloat(provider.rating);
 
-      const rate = Number(rating);
-
-      return `
-        <div class="search-result-item" data-index="${index}" data-link="${link}">
+        return `
+        <div class="search-result-item" data-index="${index}" data-link="${
+          provider.link
+        }">
           <div class="search-result-image">
-            ${logo ? `<img src="${logo}" alt="${title}">` : `<div class="search-result-placeholder"><i class="fa-solid fa-server"></i></div>`}
+            ${
+              provider.logo
+                ? '<img src="' +
+                  provider.logo +
+                  '" alt="' +
+                  provider.title +
+                  '">'
+                : '<div class="search-result-placeholder"><i class="fa-solid fa-server"></i></div>'
+            }
           </div>
           <div class="search-result-content">
             <div class="search-result-header">
               <h4 class="search-result-title">${highlightedTitle}</h4>
-              ${rate > 0 ? `<div class="search-result-rating"><i class="fa-solid fa-star"></i> ${rate.toFixed(1)}</div>` : ''}
+              ${
+                rating > 0
+                  ? '<div class="search-result-rating"><i class="fa-solid fa-star"></i> ' +
+                    rating.toFixed(1) +
+                    "</div>"
+                  : ""
+              }
             </div>
-            <p class="search-result-excerpt">${summary}</p>
-            ${price > 0 ? `<div class="search-result-price">From $${price}/mo</div>` : ''}
+            <p class="search-result-excerpt">${provider.summary}</p>
+            ${
+              provider.price > 0
+                ? '<div class="search-result-price">From $' +
+                  provider.price +
+                  "/mo</div>"
+                : ""
+            }
           </div>
           <div class="search-result-arrow">
             <i class="fa-solid fa-arrow-right"></i>
           </div>
         </div>
       `;
-    }).join('');
+      })
+      .join("");
 
     this.providersContainer.innerHTML = html;
     this.attachClickEvents(this.providersContainer);
   }
 
-  // Render blogs
   renderBlogs() {
-    const html = this.state.blogResults.map((blog, index) => {
-      const title = blog.title?.rendered || 'Untitled';
-      const desc = blog.meta?.post_sdesc || '';
-      const link = blog.link || '#';
-      const image = blog.meta?.post_image || '';
-      const author = blog.meta?.post_author || '';
-      const date = blog.meta?.post_date || '';
-      const highlightedTitle = this.highlightText(title, this.state.query);
+    const html = this.state.blogResults
+      .map((blog, index) => {
+        const highlightedTitle = this.highlightText(
+          blog.title,
+          this.state.query
+        );
 
-      return `
-        <div class="search-result-item" data-index="${this.state.providerResults.length + index}" data-link="${link}">
+        return `
+        <div class="search-result-item" data-index="${
+          this.state.providerResults.length + index
+        }" data-link="${blog.link}">
           <div class="search-result-image">
-            ${image ? `<img src="${image}" alt="${title}">` : `<div class="search-result-placeholder"><i class="fa-solid fa-newspaper"></i></div>`}
+            ${
+              blog.image
+                ? '<img src="' + blog.image + '" alt="' + blog.title + '">'
+                : '<div class="search-result-placeholder"><i class="fa-solid fa-newspaper"></i></div>'
+            }
           </div>
           <div class="search-result-content">
             <h4 class="search-result-title">${highlightedTitle}</h4>
-            <p class="search-result-excerpt">${this.truncate(desc, 80)}</p>
-            ${author ? `<div class="search-result-meta"><i class="fa-solid fa-user"></i> ${author} ${date ? `• ${date}` : ''}</div>` : ''}
+            <p class="search-result-excerpt">${blog.excerpt}</p>
+            ${
+              blog.author
+                ? '<div class="search-result-meta"><i class="fa-solid fa-user"></i> ' +
+                  blog.author +
+                  (blog.date ? " • " + blog.date : "") +
+                  "</div>"
+                : ""
+            }
           </div>
           <div class="search-result-arrow">
             <i class="fa-solid fa-arrow-right"></i>
           </div>
         </div>
       `;
-    }).join('');
+      })
+      .join("");
 
     this.blogContainer.innerHTML = html;
     this.attachClickEvents(this.blogContainer);
   }
 
   attachClickEvents(container) {
-    container.querySelectorAll('.search-result-item').forEach(item => {
-      item.addEventListener('click', () => {
+    container.querySelectorAll(".search-result-item").forEach((item) => {
+      item.addEventListener("click", () => {
         window.location.href = item.dataset.link;
       });
     });
   }
 
-  // Highlight text
   highlightText(text, query) {
     if (!query) return text;
-    const regex = new RegExp(`(${this.escapeRegex(query)})`, 'gi');
-    return text.replace(regex, '<mark>$1</mark>');
+    const regex = new RegExp("(" + this.escapeRegex(query) + ")", "gi");
+    return text.replace(regex, "<mark>$1</mark>");
   }
 
   escapeRegex(str) {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 
-  truncate(text, length) {
-    return text.length > length ? text.substring(0, length) + '...' : text;
-  }
-
-  // Show/Hide states
   showLoading() {
     this.state.isLoading = true;
     this.openDropdown();
-    this.dropdown.classList.add('loading');
-    this.dropdown.classList.remove('empty', 'error');
+    this.dropdown.classList.add("loading");
+    this.dropdown.classList.remove("empty", "error");
   }
 
   hideLoading() {
-    this.dropdown.classList.remove('loading');
+    this.dropdown.classList.remove("loading");
   }
 
   showEmpty() {
     this.openDropdown();
-    this.dropdown.classList.add('empty');
-    this.dropdown.classList.remove('loading', 'error');
+    this.dropdown.classList.add("empty");
+    this.dropdown.classList.remove("loading", "error");
   }
 
   hideEmpty() {
-    this.dropdown.classList.remove('empty');
+    this.dropdown.classList.remove("empty");
   }
 
-  showError() {
+  showError(message) {
+    if (!message) message = "Unknown error";
     this.openDropdown();
-    this.dropdown.classList.add('error');
-    this.dropdown.classList.remove('loading', 'empty');
+    this.dropdown.classList.add("error");
+    this.dropdown.classList.remove("loading", "empty");
+    if (this.errorDetails) {
+      this.errorDetails.textContent = message;
+    }
   }
 
   hideError() {
-    this.dropdown.classList.remove('error');
+    this.dropdown.classList.remove("error");
   }
 
   openDropdown() {
     this.state.isOpen = true;
-    this.dropdown.classList.add('active');
+    this.dropdown.classList.add("active");
   }
 
   closeDropdown() {
     this.state.isOpen = false;
     this.state.selectedIndex = -1;
-    this.dropdown.classList.remove('active');
+    this.dropdown.classList.remove("active");
   }
 }
 
-// Initialize when DOM is ready
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", function () {
   new ProxySearch();
 });

@@ -106,7 +106,7 @@ function render_provider_banner_metabox($post)
     <div class="provider-field">
         <label>Logo URL:</label>
         <input type="url" name="provider_banner[logo]" value="<?php echo esc_attr($logo); ?>">
-        <button type="button" class="button upload-btn" data-target="provider_banner[logo]">Upload Image</button>
+        <button type="button" class="button upload-btn" data-target="provider_banner[logo]" style="margin-top: 10px;">Upload Image</button>
         <?php if ($logo): ?>
             <div class="image-preview"><img src="<?php echo esc_url($logo); ?>" alt="Logo"></div>
         <?php endif; ?>
@@ -116,7 +116,7 @@ function render_provider_banner_metabox($post)
     <div class="provider-field">
         <label>Thumbnail URL:</label>
         <input type="url" name="provider_banner[thumbnail]" value="<?php echo esc_attr($thumbnail); ?>">
-        <button type="button" class="button upload-btn" data-target="provider_banner[thumbnail]">Upload Image</button>
+        <button type="button" class="button upload-btn" data-target="provider_banner[thumbnail]" style="margin-top: 10px;">Upload Image</button>
         <?php if ($thumbnail): ?>
             <div class="image-preview"><img src="<?php echo esc_url($thumbnail); ?>" alt="Thumbnail"></div>
         <?php endif; ?>
@@ -229,6 +229,10 @@ function save_provider_banner_metabox($post_id)
             'trial_url' => esc_url_raw($_POST['provider_banner']['trial_url'])
         );
         update_post_meta($post_id, '_provider_banner', maybe_serialize($data));
+
+        // ✅ THÊM 2 DÒNG NÀY: Save rating riêng để sort
+        $rating = floatval($data['rating']);
+        update_post_meta($post_id, '_provider_rating', $rating);
     }
 }
 add_action('save_post', 'save_provider_banner_metabox');
@@ -254,158 +258,384 @@ function render_provider_pricing_metabox($post)
         return;
     }
 
-    wp_nonce_field('provider_pricing_nonce', 'provider_pricing_nonce_field');
-
-    $plans = get_post_meta($post->ID, '_provider_pricing', true);
-    $plans = $plans ? maybe_unserialize($plans) : array();
+    wp_nonce_field('provider_pricing_meta', 'provider_pricing_nonce');
+    $pricing_data = get_post_meta($post->ID, '_provider_pricing', true);
+    $pricing_plans = $pricing_data ? maybe_unserialize($pricing_data) : array();
 ?>
-
     <style>
-        .pricing-plan {
-            border: 1px solid #ddd;
-            padding: 15px;
-            margin-bottom: 15px;
+        .pricing-meta-wrapper {
             background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
         }
 
-        .pricing-plan h4 {
-            margin-top: 0;
+        .pricing-plan-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            transition: all 0.3s ease;
         }
 
-        .pricing-field {
-            margin-bottom: 10px;
+        .pricing-plan-item:hover {
+            border-color: #2271b1;
+            box-shadow: 0 4px 12px rgba(34, 113, 177, 0.1);
         }
 
-        .pricing-field label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 3px;
+        .pricing-plan-item.recommended {
+            border-color: #2271b1;
+            background: linear-gradient(135deg, #f0f6fc 0%, #ffffff 100%);
         }
 
-        .pricing-field input {
-            width: 100%;
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
         }
 
-        .features-list {
-            margin-top: 10px;
-        }
-
-        .feature-item {
-            margin-bottom: 5px;
-        }
-
-        .remove-plan {
-            color: red;
-            cursor: pointer;
-            float: right;
+        .plan-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #1d2327;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .recommended-badge {
-            display: inline-block;
-            padding: 3px 8px;
             background: #2271b1;
             color: white;
-            border-radius: 3px;
+            padding: 4px 12px;
+            border-radius: 20px;
             font-size: 11px;
-            margin-left: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .plan-remove {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .plan-remove:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1d2327;
+            font-size: 14px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="url"],
+        .form-group textarea {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="url"]:focus,
+        .form-group textarea:focus {
+            border-color: #2271b1;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        .form-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f0f6fc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checkbox-wrapper:hover {
+            background: #d0e7ff;
+        }
+
+        .checkbox-wrapper label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .add-plan-btn {
+            background: #2271b1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .add-plan-btn:hover {
+            background: #135e96;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(34, 113, 177, 0.2);
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .url-input-wrapper {
+            position: relative;
+        }
+
+        .url-input-wrapper input {
+            padding-right: 40px;
+        }
+
+        .url-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            pointer-events: none;
         }
     </style>
 
-    <div id="pricing-plans-container">
-        <?php if (!empty($plans)): ?>
-            <?php foreach ($plans as $index => $plan): ?>
-                <div class="pricing-plan">
-                    <span class="remove-plan" onclick="this.parentElement.remove()">✕ Remove</span>
-                    <h4>
-                        Plan <?php echo $index + 1; ?>
-                        <?php if (isset($plan['is_recommended']) && $plan['is_recommended']): ?>
-                            <span class="recommended-badge">RECOMMENDED</span>
-                        <?php endif; ?>
-                    </h4>
-
-                    <div class="pricing-field">
-                        <label>Plan Name:</label>
-                        <input type="text" name="provider_pricing[<?php echo $index; ?>][title]" value="<?php echo esc_attr($plan['title'] ?? ''); ?>">
+    <div class="pricing-meta-wrapper">
+        <div id="pricing-plans-container">
+            <?php foreach ($pricing_plans as $index => $plan): ?>
+                <div class="pricing-plan-item <?php echo (isset($plan['is_recommended']) && $plan['is_recommended']) ? 'recommended' : ''; ?>">
+                    <div class="plan-header">
+                        <h3>
+                            Plan <?php echo ($index + 1); ?>
+                            <?php if (isset($plan['is_recommended']) && $plan['is_recommended']): ?>
+                                <span class="recommended-badge">Recommended</span>
+                            <?php endif; ?>
+                        </h3>
+                        <button type="button" class="plan-remove" onclick="removePlan(this)">
+                            <i class="fa-solid fa-trash"></i> Remove
+                        </button>
                     </div>
 
-                    <div class="pricing-field">
-                        <label>Price (chỉ số, vd: 8):</label>
-                        <input type="text" name="provider_pricing[<?php echo $index; ?>][price]" value="<?php echo esc_attr($plan['price'] ?? ''); ?>">
-                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Plan Name:</label>
+                            <input type="text" name="pricing_plans[<?php echo $index; ?>][title]"
+                                value="<?php echo esc_attr($plan['title']); ?>"
+                                placeholder="e.g., Professional" required>
+                        </div>
 
-                    <div class="pricing-field">
-                        <label>Minimum (vd: 5GB):</label>
-                        <input type="text" name="provider_pricing[<?php echo $index; ?>][min]" value="<?php echo esc_attr($plan['min'] ?? ''); ?>">
-                    </div>
+                        <div class="form-group">
+                            <label>Price:</label>
+                            <input type="text" name="pricing_plans[<?php echo $index; ?>][price]"
+                                value="<?php echo esc_attr($plan['price']); ?>"
+                                placeholder="e.g., 15$/20GB" required>
+                        </div>
 
-                    <div class="pricing-field">
-                        <label>
-                            <input type="checkbox" name="provider_pricing[<?php echo $index; ?>][is_recommended]" value="1" <?php checked(isset($plan['is_recommended']) && $plan['is_recommended'], 1); ?>>
-                            Mark as Recommended Plan (hiển thị trong banner)
-                        </label>
-                    </div>
+                        <div class="form-group">
+                            <label>Minimum:</label>
+                            <input type="text" name="pricing_plans[<?php echo $index; ?>][min]"
+                                value="<?php echo esc_attr($plan['min']); ?>"
+                                placeholder="e.g., Min: 10GB" required>
+                        </div>
 
-                    <div class="pricing-field">
-                        <label>Features (mỗi dòng 1 feature):</label>
-                        <textarea name="provider_pricing[<?php echo $index; ?>][features]" rows="5"><?php echo esc_textarea(implode("\n", $plan['features'] ?? array())); ?></textarea>
+                        <div class="form-group">
+                            <label>Get Started URL:</label>
+                            <div class="url-input-wrapper">
+                                <input type="url" name="pricing_plans[<?php echo $index; ?>][get_started_url]"
+                                    value="<?php echo esc_attr(isset($plan['get_started_url']) ? $plan['get_started_url'] : ''); ?>"
+                                    placeholder="https://example.com/signup">
+                                <i class="fa-solid fa-link url-icon"></i>
+                            </div>
+                            <span class="helper-text">URL for "Get Started" button (optional)</span>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <div class="checkbox-wrapper">
+                                <input type="checkbox" id="recommended_<?php echo $index; ?>"
+                                    name="pricing_plans[<?php echo $index; ?>][is_recommended]"
+                                    value="1" <?php checked(isset($plan['is_recommended']) && $plan['is_recommended']); ?>>
+                                <label for="recommended_<?php echo $index; ?>">
+                                    <i class="fa-solid fa-star"></i> Mark as Recommended Plan (hiển thị trong banner)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>Features (one per line):</label>
+                            <textarea name="pricing_plans[<?php echo $index; ?>][features]" placeholder="10GB bandwidth&#10;Residential IPs&#10;Country targeting&#10;Email support&#10;API access"><?php echo esc_textarea(implode("\n", $plan['features'])); ?></textarea>
+                            <span class="helper-text">Mỗi dòng là một feature</span>
+                        </div>
                     </div>
                 </div>
             <?php endforeach; ?>
-        <?php endif; ?>
+        </div>
+
+        <button type="button" class="add-plan-btn" onclick="addPlan()">
+            <i class="fa-solid fa-plus"></i> Add New Plan
+        </button>
     </div>
 
-    <button type="button" class="button button-primary" id="add-pricing-plan">+ Add Plan</button>
-
     <script>
-        jQuery(document).ready(function($) {
-            var planIndex = <?php echo count($plans); ?>;
+        let planIndex = <?php echo count($pricing_plans); ?>;
 
-            $('#add-pricing-plan').click(function() {
-                var html = '<div class="pricing-plan">' +
-                    '<span class="remove-plan" onclick="this.parentElement.remove()">✕ Remove</span>' +
-                    '<h4>Plan ' + (planIndex + 1) + '</h4>' +
-                    '<div class="pricing-field"><label>Plan Name:</label><input type="text" name="provider_pricing[' + planIndex + '][title]"></div>' +
-                    '<div class="pricing-field"><label>Price:</label><input type="text" name="provider_pricing[' + planIndex + '][price]"></div>' +
-                    '<div class="pricing-field"><label>Minimum:</label><input type="text" name="provider_pricing[' + planIndex + '][min]"></div>' +
-                    '<div class="pricing-field"><label><input type="checkbox" name="provider_pricing[' + planIndex + '][is_recommended]" value="1"> Mark as Recommended</label></div>' +
-                    '<div class="pricing-field"><label>Features:</label><textarea name="provider_pricing[' + planIndex + '][features]" rows="5"></textarea></div>' +
-                    '</div>';
+        function addPlan() {
+            const container = document.getElementById('pricing-plans-container');
+            const planHtml = `
+                <div class="pricing-plan-item">
+                    <div class="plan-header">
+                        <h3>Plan ${planIndex + 1}</h3>
+                        <button type="button" class="plan-remove" onclick="removePlan(this)">
+                            <i class="fa-solid fa-trash"></i> Remove
+                        </button>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Plan Name:</label>
+                            <input type="text" name="pricing_plans[${planIndex}][title]" placeholder="e.g., Professional" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Price (only number, no $):</label>
+                            <input type="text" name="pricing_plans[${planIndex}][price]" placeholder="e.g., 15$/20GB" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Minimum:</label>
+                            <input type="text" name="pricing_plans[${planIndex}][min]" placeholder="e.g., Min: 10GB" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Get Started URL:</label>
+                            <div class="url-input-wrapper">
+                                <input type="url" name="pricing_plans[${planIndex}][get_started_url]" placeholder="https://example.com/signup">
+                                <i class="fa-solid fa-link url-icon"></i>
+                            </div>
+                            <span class="helper-text">URL for "Get Started" button (optional)</span>
+                        </div>
+                        <div class="form-group full-width">
+                            <div class="checkbox-wrapper">
+                                <input type="checkbox" id="recommended_${planIndex}" name="pricing_plans[${planIndex}][is_recommended]" value="1">
+                                <label for="recommended_${planIndex}">
+                                    <i class="fa-solid fa-star"></i> Mark as Recommended Plan
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Features (one per line):</label>
+                            <textarea name="pricing_plans[${planIndex}][features]" placeholder="10GB bandwidth&#10;Residential IPs&#10;Country targeting"></textarea>
+                            <span class="helper-text">Mỗi dòng là một feature</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', planHtml);
+            planIndex++;
+        }
 
-                $('#pricing-plans-container').append(html);
-                planIndex++;
-            });
-        });
+        function removePlan(button) {
+            if (confirm('Are you sure you want to remove this plan?')) {
+                button.closest('.pricing-plan-item').remove();
+            }
+        }
     </script>
 <?php
 }
 
 function save_provider_pricing_metabox($post_id)
 {
-    if (
-        !isset($_POST['provider_pricing_nonce_field']) ||
-        !wp_verify_nonce($_POST['provider_pricing_nonce_field'], 'provider_pricing_nonce') ||
-        !should_show_provider_meta_boxes()
-    ) {
+    if (!isset($_POST['provider_pricing_nonce']) || !wp_verify_nonce($_POST['provider_pricing_nonce'], 'provider_pricing_meta')) {
         return;
     }
 
-    if (isset($_POST['provider_pricing'])) {
-        $plans = array();
-        foreach ($_POST['provider_pricing'] as $plan) {
-            $features = explode("\n", $plan['features']);
-            $features = array_map('trim', $features);
-            $features = array_filter($features);
-
-            $plans[] = array(
-                'title' => sanitize_text_field($plan['title']),
-                'price' => sanitize_text_field($plan['price']),
-                'min' => sanitize_text_field($plan['min']),
-                'is_recommended' => isset($plan['is_recommended']) ? true : false,
-                'features' => $features
-            );
-        }
-        update_post_meta($post_id, '_provider_pricing', maybe_serialize($plans));
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
     }
+
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+
+    if (!should_show_provider_meta_boxes()) {
+        return;
+    }
+
+    $pricing_plans = array();
+
+    if (isset($_POST['pricing_plans']) && is_array($_POST['pricing_plans'])) {
+        foreach ($_POST['pricing_plans'] as $plan) {
+            if (!empty($plan['title']) && !empty($plan['price']) && !empty($plan['min'])) {
+                // Xử lý features
+                $features = explode("\n", $plan['features']);
+                $features = array_map('trim', $features);
+                $features = array_filter($features);
+
+                $pricing_plans[] = array(
+                    'title' => sanitize_text_field($plan['title']),
+                    'price' => sanitize_text_field($plan['price']),
+                    'min' => sanitize_text_field($plan['min']),
+                    'get_started_url' => esc_url_raw($plan['get_started_url']),
+                    'features' => $features,
+                    'is_recommended' => isset($plan['is_recommended']) ? true : false
+                );
+            }
+        }
+    }
+
+    update_post_meta($post_id, '_provider_pricing', maybe_serialize($pricing_plans));
 }
 add_action('save_post', 'save_provider_pricing_metabox');
 
@@ -538,7 +768,7 @@ function save_provider_perfect_metabox($post_id)
 }
 add_action('save_post', 'save_provider_perfect_metabox');
 
-// ===================== FAQ META BOX =====================
+// ===================== FAQ META BOX (CHO CẢ BLOG & PROVIDER) =====================
 function add_provider_faq_metabox()
 {
     add_meta_box(
@@ -554,10 +784,11 @@ add_action('add_meta_boxes', 'add_provider_faq_metabox');
 
 function render_provider_faq_metabox($post)
 {
-    if (!should_show_provider_meta_boxes()) {
-        echo '<p>Chọn "Provider Review" để hiển thị.</p>';
-        return;
-    }
+    // ✅ BỎ CHECK - Cho phép hiển thị cho tất cả post types
+    // if (!should_show_provider_meta_boxes()) {
+    //     echo '<p>Chọn "Provider Review" để hiển thị.</p>';
+    //     return;
+    // }
 
     wp_nonce_field('provider_faq_nonce', 'provider_faq_nonce_field');
 
@@ -571,6 +802,7 @@ function render_provider_faq_metabox($post)
             padding: 15px;
             margin-bottom: 15px;
             background: #f9f9f9;
+            border-radius: 8px;
         }
 
         .faq-field {
@@ -580,12 +812,30 @@ function render_provider_faq_metabox($post)
         .faq-field label {
             display: block;
             font-weight: 600;
-            margin-bottom: 3px;
+            margin-bottom: 5px;
         }
 
         .faq-field input,
         .faq-field textarea {
             width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .faq-item .remove-faq {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            float: right;
+            font-size: 12px;
+        }
+
+        .faq-item .remove-faq:hover {
+            background: #c82333;
         }
     </style>
 
@@ -593,16 +843,16 @@ function render_provider_faq_metabox($post)
         <?php if (!empty($faqs)): ?>
             <?php foreach ($faqs as $index => $faq): ?>
                 <div class="faq-item">
-                    <span class="remove-plan" onclick="this.parentElement.remove()" style="color: red; cursor: pointer; float: right;">✕</span>
+                    <button type="button" class="remove-faq" onclick="this.closest('.faq-item').remove()">✕ Remove</button>
 
                     <div class="faq-field">
                         <label>Question:</label>
-                        <input type="text" name="provider_faq[<?php echo $index; ?>][question]" value="<?php echo esc_attr($faq['question'] ?? ''); ?>">
+                        <input type="text" name="provider_faq[<?php echo $index; ?>][question]" value="<?php echo esc_attr($faq['question'] ?? ''); ?>" placeholder="Enter your question here">
                     </div>
 
                     <div class="faq-field">
                         <label>Answer:</label>
-                        <textarea name="provider_faq[<?php echo $index; ?>][answer]" rows="4"><?php echo esc_textarea($faq['answer'] ?? ''); ?></textarea>
+                        <textarea name="provider_faq[<?php echo $index; ?>][answer]" rows="4" placeholder="Enter your answer here"><?php echo esc_textarea($faq['answer'] ?? ''); ?></textarea>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -617,9 +867,9 @@ function render_provider_faq_metabox($post)
 
             $('#add-faq-item').click(function() {
                 var html = '<div class="faq-item">' +
-                    '<span class="remove-plan" onclick="this.parentElement.remove()" style="color: red; cursor: pointer; float: right;">✕</span>' +
-                    '<div class="faq-field"><label>Question:</label><input type="text" name="provider_faq[' + faqIndex + '][question]"></div>' +
-                    '<div class="faq-field"><label>Answer:</label><textarea name="provider_faq[' + faqIndex + '][answer]" rows="4"></textarea></div>' +
+                    '<button type="button" class="remove-faq" onclick="this.closest(\'.faq-item\').remove()">✕ Remove</button>' +
+                    '<div class="faq-field"><label>Question:</label><input type="text" name="provider_faq[' + faqIndex + '][question]" placeholder="Enter your question here"></div>' +
+                    '<div class="faq-field"><label>Answer:</label><textarea name="provider_faq[' + faqIndex + '][answer]" rows="4" placeholder="Enter your answer here"></textarea></div>' +
                     '</div>';
 
                 $('#faq-items-container').append(html);
@@ -634,19 +884,25 @@ function save_provider_faq_metabox($post_id)
 {
     if (
         !isset($_POST['provider_faq_nonce_field']) ||
-        !wp_verify_nonce($_POST['provider_faq_nonce_field'], 'provider_faq_nonce') ||
-        !should_show_provider_meta_boxes()
+        !wp_verify_nonce($_POST['provider_faq_nonce_field'], 'provider_faq_nonce')
     ) {
         return;
     }
 
+    // ✅ BỎ CHECK - Cho phép lưu cho tất cả post types
+    // if (!should_show_provider_meta_boxes()) {
+    //     return;
+    // }
+
     if (isset($_POST['provider_faq'])) {
         $faqs = array();
         foreach ($_POST['provider_faq'] as $faq) {
-            $faqs[] = array(
-                'question' => sanitize_text_field($faq['question']),
-                'answer' => sanitize_textarea_field($faq['answer'])
-            );
+            if (!empty($faq['question']) && !empty($faq['answer'])) {
+                $faqs[] = array(
+                    'question' => sanitize_text_field($faq['question']),
+                    'answer' => sanitize_textarea_field($faq['answer'])
+                );
+            }
         }
         update_post_meta($post_id, '_provider_faq', maybe_serialize($faqs));
     }

@@ -375,7 +375,7 @@ if ($is_provider_review) {
                                 <div class="box-pricing-header-banner">
                                     <!-- <div class="plan-badge">Professional</div> -->
                                     <div class="plan-price">
-                                        <span class="currency"></span><?php echo esc_html($recommended_plan['price']); ?>
+                                        <span class="currency">$</span><?php echo esc_html($recommended_plan['price']); ?>
                                     </div>
                                 </div>
                             </div>

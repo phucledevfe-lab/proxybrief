@@ -7,7 +7,6 @@
 /* HERO SECTION */
 .hero {
   background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
-  padding: 20px 0;
   position: relative;
   overflow: hidden;
   margin-top: 75px;
@@ -35,6 +34,7 @@
   align-items: center;
   position: relative;
   z-index: 1;
+  padding: 50px 0;
 }
 
 .hero-left {
@@ -418,8 +418,8 @@
    ===================================================== */
 
 .best-proxy {
-  padding: 80px 0;
   overflow: visible;
+  margin-bottom: 50px;
 }
 
 .proxy-slider-container {
@@ -733,7 +733,6 @@
   font-size: 28px;
   font-weight: 700;
   color: #d40924;
-  margin: 4px 0;
 }
 
 .price-period {
@@ -899,10 +898,6 @@
 
 /* ===== TABLET (768px - 1023px) ===== */
 @media (max-width: 1023px) {
-  .best-proxy {
-    padding: 60px 0;
-  }
-
   .proxy-slider-container {
     padding: 0 50px;
   }
@@ -934,10 +929,6 @@
 
 /* ===== MOBILE (max 767px) ===== */
 @media (max-width: 767px) {
-  .best-proxy {
-    padding: 50px 0;
-  }
-
   .proxy-slider-container {
     padding: 0 45px;
   }
@@ -1261,7 +1252,7 @@
 
 /* PARTNERS SECTION */
 .partners {
-  padding: 0px 0;
+  padding-bottom: 50px;
   background: white;
 }
 
@@ -1470,7 +1461,7 @@
 
 @media (max-width: 768px) {
   .hero {
-    padding: 40px 0 60px;
+    padding-bottom: 10px;
   }
 
   .hero-left {
@@ -1572,7 +1563,6 @@
 .header-search {
   display: flex;
   align-items: center;
-  margin-right: -180px;
 }
 
 .search-form {
@@ -1640,10 +1630,6 @@
   .search-form {
     width: 180px;
   }
-
-  .header-search {
-    margin: 0 15px;
-  }
 }
 
 @media (max-width: 1024px) {
@@ -1657,7 +1643,7 @@
    ===================================================== */
 
 .guides {
-  padding: 80px 0;
+  padding-bottom: 50px;
   overflow: visible;
 }
 
@@ -1665,7 +1651,7 @@
 .guides-slider-container {
   position: relative;
   padding: 0 70px;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
   overflow: visible;
 }
 
@@ -1902,8 +1888,7 @@
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: 10px;
-  margin-bottom: 24px;
+  margin: 10px 0;
 }
 
 .guides-slider-dots .slider-dot {
@@ -1988,10 +1973,6 @@
 
 /* Tablet Medium (640px - 767px) - 2 slides */
 @media (max-width: 767px) {
-  .guides {
-    padding: 60px 0;
-  }
-
   .guides-slider-container {
     padding: 0 55px;
   }
@@ -2062,10 +2043,6 @@
 
 /* Mobile (max 480px) - 1 slide */
 @media (max-width: 480px) {
-  .guides {
-    padding: 50px 0;
-  }
-
   .guides-slider-container {
     padding: 0 45px;
   }
@@ -2218,7 +2195,7 @@
    ============================================ */
 
 .faqs-section {
-  padding: 80px 0;
+  padding-bottom: 50px;
   background: #ffffff;
 }
 
@@ -2462,4 +2439,32 @@
   .oxyl-faq-answer {
     font-size: 13px;
   }
+}
+
+section.directory {
+  margin: 50px 0;
+}
+
+a.btn-view-all-about {
+  padding: 10px 15px;
+  color: #333;
+  background: #fff;
+  border: 2px solid #e1dfdfff;
+  border-radius: 10px;
+  transition: all 0.3s ease-in-out;
+}
+
+a.btn-view-all-about:hover {
+  background-color: #0084ff;
+  transform: translateY(-4px);
+  box-shadow: 0 5px 5px #449df061;
+  color: #fff;
+}
+
+.view-all-about {
+  margin-bottom: 20px;
+}
+
+i.fa-solid.fa-arrow-up-right-from-square {
+  margin-left: 10px;
 }

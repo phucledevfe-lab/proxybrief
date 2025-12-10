@@ -17,7 +17,7 @@ function proxyflow_theme_enqueue_assets()
     wp_enqueue_style('font-icon', '//cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css', array(), '1.0', 'all');
     wp_enqueue_style('font-text', '//fonts.googleapis.com', array(), '1.0', 'all');
 
-    $css_files = ['blog', 'post', 'review', 'home', 'provider'];
+    $css_files = ['blog', 'post', 'review', 'home', 'provider', 'about'];
     foreach ($css_files as $file) {
         wp_enqueue_style("proxyflow-{$file}", get_template_directory_uri() . "/css/{$file}.css", array(), filemtime(get_stylesheet_directory() . "/css/{$file}.css"));
     }
@@ -1461,7 +1461,7 @@ function get_post_views($post_id)
 }
 
 
-// gọi file tao CPT FAQ cho header
+// ===================== INCLUDE CPT FAQ =====================
 require_once get_template_directory() . '/inc/faq-section.php';
 
 // ===================== REGISTER MENUS =====================
@@ -1477,6 +1477,16 @@ function proxyflow_register_menus()
 }
 add_action('after_setup_theme', 'proxyflow_register_menus');
 
+// Thêm onclick vào menu links
+function add_onclick_to_mobile_menu($atts, $item, $args)
+{
+    // Chỉ áp dụng cho primary-menu
+    if (isset($args->theme_location) && $args->theme_location == 'primary-menu') {
+        $atts['onclick'] = 'closeMobileMenu()';
+    }
+    return $atts;
+}
+add_filter('nav_menu_link_attributes', 'add_onclick_to_mobile_menu', 10, 3);
 
 // Tắt canonical mặc định của WordPress
 remove_action('wp_head', 'rel_canonical');
@@ -1500,3 +1510,7 @@ function add_custom_canonical()
     echo '<link rel="canonical" href="' . esc_url($canonical) . '" />' . "\n";
 }
 add_action('wp_head', 'add_custom_canonical', 1);
+
+
+// ===================== INCLUDE CPT ABOUT SECTION =====================
+require_once get_template_directory() . '/inc/about-section.php';

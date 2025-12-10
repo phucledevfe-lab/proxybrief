@@ -343,7 +343,7 @@ if ($sort_by === 'highest-rated' && $reviews_query->have_posts()) {
                   <div class="card-footer">
                     <div class="pricing">
                       <div class="starting-label">Starting at</div>
-                      <div class="price"><?php echo esc_html($recommended_price); ?></div>
+                      <div class="price">$<?php echo esc_html($recommended_price); ?></div>
                     </div>
                     <div href="<?php the_permalink(); ?>">
                       <button class="view-details-btn">

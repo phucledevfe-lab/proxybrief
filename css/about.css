@@ -1,0 +1,121 @@
+/* ===================== ABOUT US PAGE ===================== */
+.main-about {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+/* Breadcrumb */
+.main-about .breadcrumb {
+  font-size: 14px;
+  margin-bottom: 10px;
+  margin-top: 50px;
+}
+
+/* Page Header */
+/* .page-header {
+  margin-bottom: 30px;
+} */
+
+.page-title {
+  font-size: 48px;
+  font-weight: 700;
+  color: #000;
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* Page Content */
+.page-content {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #333;
+}
+
+.page-content p {
+  margin-bottom: 20px;
+}
+
+.page-content a {
+  color: #3498db;
+  text-decoration: underline;
+}
+
+.page-content a:hover {
+  color: #2980b9;
+}
+
+/* Contact Info Box */
+.page-content blockquote,
+.contact-info-box {
+  background-color: #fff;
+  border-left: 4px solid #f39c12;
+  padding: 20px 25px;
+  margin: 30px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #333;
+}
+
+/* Social Icons */
+.about-social-icons {
+  display: flex;
+  gap: 15px;
+  margin-top: 30px;
+  justify-content: flex-end;
+}
+
+.about-social-icons a {
+  width: 40px;
+  height: 40px;
+  background-color: #000;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.about-social-icons a:hover {
+  background-color: #333;
+  transform: scale(1.1);
+}
+
+.about-social-icons a svg,
+.about-social-icons a i {
+  width: 20px;
+  height: 20px;
+  fill: #fff;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .page-title {
+    font-size: 36px;
+  }
+
+  .page-content {
+    font-size: 15px;
+  }
+
+  .about-social-icons {
+    justify-content: right;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-title {
+    font-size: 28px;
+  }
+
+  .page-content {
+    font-size: 14px;
+  }
+
+  .contact-info-box {
+    padding: 15px 20px;
+    font-size: 14px;
+  }
+}

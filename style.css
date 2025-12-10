@@ -1,11 +1,11 @@
 /*
-Theme Name: ProxiesFlow By Phuc 2.2
+Theme Name: ProxiesFlow By Phuc 3.1
 Theme URI: https://wordpress.org/themes/PF_HTMLCF/
 Author: doanleanhnhi
 Author URI: https://wordpress.org/
 Description: Our default theme for 2020 is designed to take full advantage of the flexibility of the block editor. Organizations and businesses have the ability to create dynamic landing pages with endless layouts using the group and column blocks. The centered content column and fine-tuned typography also makes it perfect for traditional blogs. Complete editor styles give you a good idea of what your content will look like, even before you publish. You can give your site a personal touch by changing the background colors and the accent color in the Customizer. The colors of all elements on your site are automatically calculated based on the colors you pick, ensuring a high, accessible color contrast for your visitors.
 Tags: blog, one-column, custom-background, custom-colors, custom-logo, custom-menu, editor-style, featured-images, footer-widgets, full-width-template, rtl-language-support, sticky-post, theme-options, threaded-comments, translation-ready, block-styles, wide-blocks, accessibility-ready
-Version: 2.2
+Version: 3.1
 Requires at least: 5.0
 Tested up to: 5.4
 Requires PHP: 7.0
@@ -740,29 +740,6 @@ footer {
   }
 }
 
-/* Breadcrumb */
-.breadcrumb {
-  font-size: 14px;
-  padding-bottom: 10px;
-  -webkit-line-clamp: 1;
-}
-
-.breadcrumb a {
-  color: #000;
-  text-decoration: underline;
-}
-
-.breadcrumb a:hover {
-  color: #449df0;
-  text-decoration: underline;
-}
-
-.breadcrumb span {
-  color: #449df0;
-  font-weight: 500;
-  text-decoration: none;
-}
-
 /* Animation grow-ring */
 
 /* Filter buttons as links */
@@ -1252,6 +1229,7 @@ footer {
 /* Footer Social Media Boxes */
 .footer-social-boxes {
   display: flex;
+  justify-content: start;
   gap: 12px;
 }
 
@@ -1291,7 +1269,7 @@ footer {
   }
 
   .footer-social-boxes {
-    justify-content: center;
+    justify-content: right;
   }
 
   .social-box i {
@@ -1314,4 +1292,8 @@ footer {
   font-size: 14px;
   padding: 16px 0;
   width: 225px;
+}
+
+h1.wp-block-heading {
+  font-size: 50px;
 }

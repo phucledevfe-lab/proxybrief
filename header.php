@@ -18,11 +18,26 @@
                 </a>
                 <div class="header-menu">
                     <nav>
-                        <ul>
-                            <li><a href="<?php echo home_url('/'); ?>">proxies</a></li>
-                            <li><a href="<?php echo home_url('/reviews'); ?>">reviews</a></li>
-                            <li><a href="<?php echo home_url('/blog'); ?>">blog</a></li>
-                        </ul>
+                        <?php
+                        if (has_nav_menu('primary-menu')) {
+                            wp_nav_menu(array(
+                                'theme_location' => 'primary-menu',
+                                'container'      => false,
+                                'menu_class'     => 'header-menu-list',
+                                'fallback_cb'    => false,
+                                'depth'          => 1
+                            ));
+                        } else {
+                            // Fallback nếu chưa assign menu
+                            echo '<ul class="header-menu-list">';
+                            echo '<li><a href="<?php echo home_url(`/`); ?>">proxies</a></li>';
+                            echo '<li><a href="<?php echo home_url(`/reviews`); ?>">reviews</a></li>';
+                            echo '<li><a href="<?php echo home_url(`/blog`); ?>">blog</a></li>';
+                            echo '<li><a href="#">licenses</a></li>';
+                            echo '<li><a href="#">compliance </a></li>';
+                            echo '</ul>';
+                        }
+                        ?>
                     </nav>
                 </div>
 
@@ -57,11 +72,23 @@
         <!-- Mobile Menu Sidebar -->
         <div class="mobile-menu" id="mobileMenu">
             <nav>
-                <ul>
-                    <li><a onclick="closeMobileMenu()" href="<?php echo esc_url(home_url('/')) ?>">proxies</a></li>
-                    <li><a onclick="closeMobileMenu()" href="<?php echo esc_url(home_url('/reviews')) ?>">reviews</a></li>
-                    <li><a onclick="closeMobileMenu()" href="<?php echo home_url('/blog'); ?>">blog</a></li>
-                </ul>
+                <?php
+                if (has_nav_menu('primary-menu')) {
+                    wp_nav_menu(array(
+                        'theme_location' => 'primary-menu',
+                        'container'      => false,
+                        'menu_class'     => 'header-menu-list',
+                        'fallback_cb'    => false,
+                        'depth'          => 1
+                    ));
+                } else {
+                    echo '<ul class="header-menu-list">';
+                    echo '<li><a onclick="closeMobileMenu()" href="' . home_url('/') . '">proxies</a></li>';
+                    echo '<li><a onclick="closeMobileMenu()" href="' . home_url('/reviews') . '">reviews</a></li>';
+                    echo '<li><a onclick="closeMobileMenu()" href="' . home_url('/blog') . '">blog</a></li>';
+                    echo '</ul>';
+                }
+                ?>
             </nav>
             <div class="mobile-menu-buttons">
                 <a href="<?php echo esc_url(home_url('/')) ?>" class="btn btn-sign-in">sign in</a>

@@ -255,8 +255,8 @@ $hero_data = wp_parse_args($hero_data, $defaults);
                             <div class="proxy-footer">
                                 <div class="proxy-price-box">
                                     <div class="price-label">STARTING FROM</div>
-                                    <div class="price-value"><?php echo $price > 0 ? $price . '/GB' : 'Contact'; ?></div>
-                                    <div class="price-period">per month</div>
+                                    <div class="price-value">$<?php echo $price > 0 ? $price . '/GB' : 'Contact'; ?></div>
+                                    <!-- <div class="price-period">per month</div> -->
                                 </div>
 
                                 <a href="<?php echo esc_url($post_url); ?>" class="btn-visit">
@@ -293,6 +293,16 @@ $hero_data = wp_parse_args($hero_data, $defaults);
             </a>
         </div>
     </div>
+</section>
+
+<!-- ABOUT US SECTION -->
+<section class="about-us">
+    <?php
+    // Render About section from CPT
+    if (function_exists('render_about_section')) {
+        render_about_section();
+    }
+    ?>
 </section>
 
 <!-- DIRECTORY SECTION -->

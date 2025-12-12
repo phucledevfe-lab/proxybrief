@@ -416,7 +416,7 @@ function render_about_section()
 ?>
 
     <section class="about-section">
-        <div class="container-home-about" style="padding: 50px 20px;">
+        <div class="container-home-about" style="padding: 50px;">
             <div class="about-content">
                 <!-- Left Side: Text Content -->
                 <div class="about-left">
@@ -491,7 +491,7 @@ function render_about_section()
         .about-content {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            gap: 70px;
             align-items: center;
             position: relative;
             z-index: 1;
@@ -573,9 +573,9 @@ function render_about_section()
             transition: transform 0.5s ease;
         }
 
-        .about-image-wrapper:hover {
+        /* .about-image-wrapper:hover {
             transform: scale(1.02) rotate(1deg);
-        }
+        } */
 
         .about-dashboard-image {
             width: 100%;

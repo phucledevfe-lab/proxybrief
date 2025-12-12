@@ -168,7 +168,6 @@ function initializeProviderSlider() {
     return;
   }
 
-  const viewAllSection = container.parentElement.querySelector(".view-all");
   const dotsContainer = container.parentElement.querySelector(".slider-dots");
   const prevBtn = container.querySelector(".slider-nav.prev");
   const nextBtn = container.querySelector(".slider-nav.next");
@@ -211,7 +210,7 @@ function initializeProviderSlider() {
     const maxIndex = Math.max(0, cards.length - cardsToShow);
 
     console.log(
-      `📏 Card width: ${cardWidth}px, Gap: ${gap}px, Cards to show: ${cardsToShow}, Max index: ${maxIndex}`
+      `Card width: ${cardWidth}px, Gap: ${gap}px, Cards to show: ${cardsToShow}, Max index: ${maxIndex}`
     );
 
     // Clear and create dots

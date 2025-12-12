@@ -45,16 +45,20 @@ $categories = get_categories(array(
 <!-- Main content -->
 <main class="main-blog">
   <div class="head_content">
-    <div class="head_wrapper" style="max-width: 1400px; margin: auto; padding: 0 20px;">
+    <div class="wrapper_archive_review">
+      <!-- Breadcrumb -->
       <?php if (function_exists("rank_math_the_breadcrumbs")) rank_math_the_breadcrumbs(); ?>
-      <div class="content-header">
-        <h1 class="content-tiltle">Blog</h1>
-        <p class="content-description">
-          Stay updated with the latest news, tutorials, and insights about proxies, VPNs, and web scraping.
-        </p>
-      </div>
+
+      <!-- Main Heading -->
+      <h1 class="main-heading">Blog</h1>
+
+      <!-- Description -->
+      <p class="description">
+        Stay updated with the latest news, tutorials, and insights about proxies, VPNs, and web scraping.
+      </p>
     </div>
   </div>
+
   <div class="wrapper">
 
     <div class="content-cate">

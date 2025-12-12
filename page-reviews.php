@@ -11,7 +11,7 @@ $paged = (get_query_var('paged')) ? get_query_var('paged') : 1;
 
 // Get filters from URL
 $selected_category = isset($_GET['cat']) ? intval($_GET['cat']) : 0;
-// ✅ CHỈ set sort_by khi có tham số sort trong URL
+// CHỈ set sort_by khi có tham số sort trong URL
 $sort_by = isset($_GET['sort']) ? sanitize_text_field($_GET['sort']) : null;
 
 // Lấy ID của category "Provider Review"
@@ -32,7 +32,7 @@ if (!empty($provider_children)) {
   }
 }
 
-// ✅ Query args - KHÔNG phân trang trước nếu sort by rating
+// Query args - KHÔNG phân trang trước nếu sort by rating
 if ($sort_by === 'highest-rated') {
   // Lấy TẤT CẢ posts để sort trước
   $args = array(
@@ -79,7 +79,7 @@ if ($selected_category > 0 && in_array($selected_category, $provider_children)) 
 
 $reviews_query = new WP_Query($args);
 
-// ✅ Nếu sort by rating: Sort tất cả → Phân trang thủ công
+// Nếu sort by rating: Sort tất cả → Phân trang thủ công
 if ($sort_by === 'highest-rated' && $reviews_query->have_posts()) {
   $all_posts = $reviews_query->posts;
 
@@ -114,11 +114,6 @@ if ($sort_by === 'highest-rated' && $reviews_query->have_posts()) {
       <div class="wrapper_archive_review">
         <!-- Breadcrumb -->
         <?php if (function_exists("rank_math_the_breadcrumbs")) rank_math_the_breadcrumbs(); ?>
-
-        <!-- Updated Badge -->
-        <div class="updated-badge">
-          <i class="fa-solid fa-up-right-from-square"></i> Updated Daily
-        </div>
 
         <!-- Main Heading -->
         <h1 class="main-heading">Provider Reviews</h1>
@@ -174,7 +169,7 @@ if ($sort_by === 'highest-rated' && $reviews_query->have_posts()) {
                 );
 
                 foreach ($sort_options as $value => $label):
-                  $base_url = home_url('/reviews'); // ✅ Reset về page 1
+                  $base_url = home_url('/reviews'); // Reset về page 1
                   $query_args = array();
 
                   // Chỉ thêm cat nếu đã chọn category
@@ -343,7 +338,24 @@ if ($sort_by === 'highest-rated' && $reviews_query->have_posts()) {
                   <div class="card-footer">
                     <div class="pricing">
                       <div class="starting-label">Starting at</div>
-                      <div class="price">$<?php echo esc_html($recommended_price); ?></div>
+                      <div class="price">
+                        <?php
+                        // Tách số và đơn vị từ recommended_price
+                        if (!empty($recommended_price)) {
+                          // Kiểm tra format "số / đơn vị"
+                          if (preg_match('/^([\d,.]+)\s*\/\s*(.+)$/i', $recommended_price, $matches)) {
+                            $number = trim($matches[1]); // Số tiền
+                            $unit = trim($matches[2]); // Đơn vị
+                            echo esc_html($number) . '$ / ' . esc_html($unit);
+                          } else {
+                            // Nếu không có format x / y, thêm $ vào cuối
+                            echo esc_html($recommended_price) . '$';
+                          }
+                        } else {
+                          echo 'Contact';
+                        }
+                        ?>
+                      </div>
                     </div>
                     <div href="<?php the_permalink(); ?>">
                       <button class="view-details-btn">

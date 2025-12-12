@@ -581,9 +581,9 @@
   transition: transform 0.6s ease;
 }
 
-.proxy-item:hover .proxy-logo {
+/* .proxy-item:hover .proxy-logo {
   transform: rotate(8deg) scale(1.05);
-}
+} */
 
 .proxy-logo img {
   max-width: 100%;
@@ -1557,87 +1557,6 @@
   }
 }
 
-/* ============================================================= */
-/*  add css for search form */
-/* Header Search Form */
-.header-search {
-  display: flex;
-  align-items: center;
-}
-
-.search-form {
-  display: flex;
-  align-items: center;
-  background: #f5f5f5;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 15px;
-  overflow: visible;
-  transition: all 0.3s ease;
-  width: 220px;
-  position: relative;
-}
-
-.search-form:hover {
-  border-color: #449df0;
-  box-shadow: 0 2px 8px rgba(68, 157, 240, 0.15);
-}
-
-.search-form:focus-within {
-  border-color: #449df0;
-  box-shadow: 0 2px 12px rgba(68, 157, 240, 0.25);
-  background: white;
-}
-
-.search-input {
-  flex: 1;
-  border: none;
-  background: transparent;
-  padding: 8px 15px;
-  font-size: 14px;
-  color: #333;
-  outline: none;
-  width: 100%;
-}
-
-.search-input::placeholder {
-  color: #999;
-  font-weight: 300;
-}
-
-.search-button {
-  background: transparent;
-  border: none;
-  padding: 8px 15px;
-  cursor: pointer;
-  color: #666;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-}
-
-.search-button:hover {
-  color: #449df0;
-  transform: scale(1.1);
-}
-
-.search-button i {
-  font-size: 16px;
-}
-
-/* Responsive cho form search */
-@media (max-width: 1200px) {
-  .search-form {
-    width: 180px;
-  }
-}
-
-@media (max-width: 1024px) {
-  .header-search {
-    display: none;
-  }
-}
-
 /* =====================================================
    GUIDES SECTION - SLIDER VERSION (FIXED)
    ===================================================== */
@@ -2445,21 +2364,43 @@ section.directory {
   margin: 50px 0;
 }
 
-a.btn-view-all-about {
-  padding: 10px 15px;
-  color: #333;
-  background: #fff;
-  border: 2px solid #e1dfdfff;
-  border-radius: 10px;
-  transition: all 0.3s ease-in-out;
+/* Thêm vào phần style trong file about-section.php */
+.btn-view-all-about {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 32px;
+    background: white;
+    color: #449df0;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
 }
 
-a.btn-view-all-about:hover {
-  background-color: #0084ff;
-  transform: translateY(-4px);
-  box-shadow: 0 5px 5px #449df061;
-  color: #fff;
+.btn-view-all-about:hover {
+    transform: translateY(-2px);
+    animation: pulseShadow 1.5s ease-in-out infinite;
 }
+
+/* Animation nháy nháy cho box shadow */
+@keyframes pulseShadow {
+    0% {
+        box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+    }
+    50% {
+        box-shadow: 0 8px 35px rgba(255, 255, 255, 0.8),
+                    0 0 25px rgba(240, 255, 25, 0.6);
+    }
+    100% {
+        box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+    }
+}
+
+/* Nếu muốn hiệu ứng nháy nhanh hơn, đổi 1.5s thành 1s */
+/* Nếu muốn hiệu ứng chậm hơn, đổi 1.5s thành 2s */
 
 .view-all-about {
   margin-bottom: 20px;

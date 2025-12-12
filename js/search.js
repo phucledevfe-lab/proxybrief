@@ -1,10 +1,9 @@
 // ============================================
-// PROXYFLOW SEARCH SYSTEM - WORDPRESS NATIVE
+// PROXYFLOW SEARCH SYSTEM - CLASS RENAMED TO search-expanded
 // ============================================
 
 class ProxySearch {
   constructor() {
-    // Use WordPress REST API - Get base URL dynamically
     this.API_SEARCH = this.getRestUrl();
 
     this.state = {
@@ -19,24 +18,19 @@ class ProxySearch {
     };
 
     this.debounceTimer = null;
-    this.MIN_CHARS = 3;
+    this.MIN_CHARS = 2;
     this.DEBOUNCE_TIME = 300;
 
     this.init();
   }
 
   getRestUrl() {
-    // Method 1: Use localized script (BEST)
     if (typeof proxyflowSearch !== "undefined" && proxyflowSearch.apiUrl) {
       return proxyflowSearch.apiUrl;
     }
-
-    // Method 2: Use WordPress REST settings
     if (typeof wpApiSettings !== "undefined" && wpApiSettings.root) {
       return wpApiSettings.root + "proxyflow/v1/search";
     }
-
-    // Method 3: Fallback - construct manually
     const baseUrl = window.location.origin;
     return baseUrl + "/wp-json/proxyflow/v1/search";
   }
@@ -48,16 +42,37 @@ class ProxySearch {
   }
 
   cacheElements() {
-    this.searchInput = document.querySelector(".search-input");
-    this.searchForm = document.querySelector(".search-form");
-    this.searchButton = document.querySelector(".search-button");
+    const mobileSearch = document.querySelector(".mobile-search");
+    const desktopSearch = document.querySelector(".desktop-search");
+
+    const activeSearch =
+      this.isMobile() && mobileSearch ? mobileSearch : desktopSearch;
+
+    if (!activeSearch) {
+      console.error("No search container found!");
+      return;
+    }
+
+    this.searchInput = activeSearch.querySelector(".search-input");
+    this.searchForm = activeSearch.querySelector(".search-form");
+    this.searchButton = activeSearch.querySelector(".search-button");
 
     if (!this.searchInput || !this.searchForm) {
       console.error("Search elements not found!");
       return;
     }
 
+    console.log(
+      "Search initialized on:",
+      this.isMobile() ? "MOBILE" : "DESKTOP"
+    );
+    console.log("Search form:", this.searchForm);
+
     this.createDropdown();
+
+    if (this.isMobile()) {
+      this.createOverlay();
+    }
   }
 
   createDropdown() {
@@ -101,6 +116,7 @@ class ProxySearch {
 
     this.searchForm.style.position = "relative";
     this.searchForm.appendChild(dropdown);
+
     this.dropdown = dropdown;
     this.providersContainer = dropdown.querySelector("#providers-results");
     this.blogContainer = dropdown.querySelector("#blog-results");
@@ -109,12 +125,41 @@ class ProxySearch {
     this.errorDetails = dropdown.querySelector(".error-details");
   }
 
+  createOverlay() {
+    // Không tạo overlay nữa
+  }
+
   attachEvents() {
     this.searchInput.addEventListener("input", (e) => this.handleInput(e));
     this.searchInput.addEventListener("focus", () => this.handleFocus());
     this.searchForm.addEventListener("submit", (e) => this.handleSubmit(e));
     this.searchInput.addEventListener("keydown", (e) => this.handleKeyboard(e));
     document.addEventListener("click", (e) => this.handleClickOutside(e));
+
+    this.searchButton.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.toggleSearchForm();
+    });
+  }
+
+  toggleSearchForm() {
+    const isExpanded = this.searchForm.classList.contains("search-expanded");
+
+    if (isExpanded) {
+      this.searchForm.classList.remove("search-expanded");
+      this.searchInput.blur();
+      this.closeDropdown();
+    } else {
+      this.searchForm.classList.add("search-expanded");
+      setTimeout(() => {
+        this.searchInput.focus();
+      }, 100);
+    }
+  }
+
+  isMobile() {
+    return window.innerWidth <= 1024;
   }
 
   handleInput(e) {
@@ -145,6 +190,23 @@ class ProxySearch {
 
   handleSubmit(e) {
     e.preventDefault();
+
+    if (this.state.selectedIndex >= 0) {
+      this.selectCurrentItem();
+      return;
+    }
+
+    if (
+      this.state.providerResults.length > 0 ||
+      this.state.blogResults.length > 0
+    ) {
+      const allItems = this.dropdown.querySelectorAll(".search-result-item");
+      if (allItems[0]) {
+        window.location.href = allItems[0].dataset.link;
+        return;
+      }
+    }
+
     if (this.state.query.length >= this.MIN_CHARS) {
       this.performSearch(this.state.query);
     }
@@ -213,7 +275,11 @@ class ProxySearch {
   }
 
   handleClickOutside(e) {
-    if (!this.searchForm.contains(e.target)) {
+    if (
+      !this.searchForm.contains(e.target) &&
+      !this.dropdown.contains(e.target) &&
+      (!this.overlay || !this.overlay.contains(e.target))
+    ) {
       this.closeDropdown();
     }
   }
@@ -257,7 +323,6 @@ class ProxySearch {
       this.state.providerResults = data.providers || [];
       this.state.blogResults = data.blogs || [];
 
-      // Cache results
       this.state.cache[cacheKey] = {
         providers: this.state.providerResults,
         blogs: this.state.blogResults,
@@ -280,12 +345,13 @@ class ProxySearch {
     const hasProviders = this.state.providerResults.length > 0;
     const hasBlog = this.state.blogResults.length > 0;
 
+    console.log("🔍 renderResults called:", { hasProviders, hasBlog });
+
     if (!hasProviders && !hasBlog) {
       this.showEmpty();
       return;
     }
 
-    this.openDropdown();
     this.hideLoading();
     this.hideEmpty();
     this.hideError();
@@ -303,6 +369,10 @@ class ProxySearch {
     } else {
       this.blogSection.style.display = "none";
     }
+
+    this.openDropdown();
+
+    console.log("Dropdown classes:", this.dropdown.className);
   }
 
   renderProviders() {
@@ -341,13 +411,24 @@ class ProxySearch {
               }
             </div>
             <p class="search-result-excerpt">${provider.summary}</p>
-            ${
-              provider.price > 0
-                ? '<div class="search-result-price">From $' +
-                  provider.price +
-                  "/mo</div>"
-                : ""
-            }
+            <div class="search-result-footer">
+              ${
+                provider.price
+                  ? '<div class="search-result-price">' +
+                    provider.price +
+                    "</div>"
+                  : ""
+              }
+              ${
+                provider.category
+                  ? '<div class="provider-category ' +
+                    provider.category.toLowerCase() +
+                    '">' +
+                    provider.category +
+                    "</div>"
+                  : ""
+              }
+            </div>
           </div>
           <div class="search-result-arrow">
             <i class="fa-solid fa-arrow-right"></i>
@@ -424,9 +505,9 @@ class ProxySearch {
 
   showLoading() {
     this.state.isLoading = true;
-    this.openDropdown();
     this.dropdown.classList.add("loading");
     this.dropdown.classList.remove("empty", "error");
+    this.openDropdown();
   }
 
   hideLoading() {
@@ -434,9 +515,9 @@ class ProxySearch {
   }
 
   showEmpty() {
-    this.openDropdown();
     this.dropdown.classList.add("empty");
     this.dropdown.classList.remove("loading", "error");
+    this.openDropdown();
   }
 
   hideEmpty() {
@@ -459,13 +540,13 @@ class ProxySearch {
 
   openDropdown() {
     this.state.isOpen = true;
-    this.dropdown.classList.add("active");
+    this.dropdown.classList.add("search-dropdown-visible");
   }
 
   closeDropdown() {
     this.state.isOpen = false;
     this.state.selectedIndex = -1;
-    this.dropdown.classList.remove("active");
+    this.dropdown.classList.remove("search-dropdown-visible");
   }
 }
 

@@ -17,7 +17,7 @@ function proxyflow_theme_enqueue_assets()
     wp_enqueue_style('font-icon', '//cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css', array(), '1.0', 'all');
     wp_enqueue_style('font-text', '//fonts.googleapis.com', array(), '1.0', 'all');
 
-    $css_files = ['blog', 'post', 'review', 'home', 'provider', 'about'];
+    $css_files = ['blog', 'post', 'review', 'home', 'provider', 'about', '404', 'search'];
     foreach ($css_files as $file) {
         wp_enqueue_style("proxyflow-{$file}", get_template_directory_uri() . "/css/{$file}.css", array(), filemtime(get_stylesheet_directory() . "/css/{$file}.css"));
     }
@@ -29,7 +29,7 @@ function proxyflow_theme_enqueue_assets()
         wp_enqueue_script("proxyflow-{$file}", get_template_directory_uri() . "/js/{$file}.js", $deps, filemtime(get_template_directory() . "/js/{$file}.js"), true);
     }
 
-    // ✅ LOCALIZE SEARCH SCRIPT
+    // LOCALIZE SEARCH SCRIPT
     wp_localize_script('proxyflow-search', 'proxyflowSearch', array(
         'apiUrl' => rest_url('proxyflow/v1/search'),
         'nonce' => wp_create_nonce('wp_rest')
@@ -38,17 +38,17 @@ function proxyflow_theme_enqueue_assets()
 add_action('wp_enqueue_scripts', 'proxyflow_theme_enqueue_assets');
 
 // ===================== TỰ ĐỘNG TẠO 2 CATEGORIES =====================
-function setup_default_categories()
-{
-    // Tạo category "Provider Review" nếu chưa có
-    if (!term_exists('Provider Review', 'category')) {
-        wp_insert_term('Provider Review', 'category', array(
-            'description' => 'Proxy provider reviews with pricing, features, and FAQ',
-            'slug' => 'provider-review'
-        ));
-    }
-}
-add_action('after_setup_theme', 'setup_default_categories');
+// function setup_default_categories()
+// {
+//     // Tạo category "Provider Review" nếu chưa có
+//     if (!term_exists('Provider Review', 'category')) {
+//         wp_insert_term('Provider Review', 'category', array(
+//             'description' => 'Proxy provider reviews with pricing, features, and FAQ',
+//             'slug' => 'provider-review'
+//         ));
+//     }
+// }
+// add_action('after_setup_theme', 'setup_default_categories');
 
 // ===================== HELPER FUNCTIONS =====================
 /**
@@ -297,7 +297,21 @@ function pricing_shortcode($atts)
 
                         <h4 class="oxyl-plan-name"><?php echo esc_html($plan['title']); ?></h4>
                         <div class="oxyl-plan-price">
-                            <span class="oxyl-price-amount">$<?php echo esc_html($plan['price']); ?></span>
+                            <span class="oxyl-price-amount">
+                                <?php
+                                $price_value = $plan['price'];
+
+                                // Tách số và đơn vị (60.34 / GB hoặc 60 / IP)
+                                if (preg_match('/^([\d,.]+)\s*\/\s*(.+)$/i', $price_value, $matches)) {
+                                    $number = trim($matches[1]); // Số tiền
+                                    $unit = trim($matches[2]); // Đơn vị
+                                    echo esc_html($number) . '$ / ' . esc_html($unit);
+                                } else {
+                                    // Nếu không có format x / y, thêm $ vào cuối
+                                    echo esc_html($price_value) . '$';
+                                }
+                                ?>
+                            </span>
                         </div>
                         <p class="oxyl-plan-min"><?php echo esc_html($plan['min']); ?></p>
 
@@ -795,28 +809,6 @@ function faq_shortcode($atts)
 }
 add_shortcode('faq', 'faq_shortcode');
 
-// ===================== CUSTOM REWRITE RULES =====================
-function proxyflow_custom_rewrite_rules()
-{
-    // Blog page
-    add_rewrite_rule('^blog/?$', 'index.php?pagename=blog', 'top');
-    add_rewrite_rule('^blog/page/([0-9]{1,})/?$', 'index.php?pagename=blog&paged=$matches[1]', 'top');
-
-    // Reviews page
-    add_rewrite_rule('^reviews/?$', 'index.php?pagename=reviews', 'top');
-    add_rewrite_rule('^reviews/page/([0-9]{1,})/?$', 'index.php?pagename=reviews&paged=$matches[1]', 'top');
-}
-add_action('init', 'proxyflow_custom_rewrite_rules');
-
-// Flush rewrite rules on theme activation
-function proxyflow_activate()
-{
-    setup_default_categories();
-    proxyflow_custom_rewrite_rules();
-    flush_rewrite_rules();
-}
-add_action('after_switch_theme', 'proxyflow_activate');
-
 // ===================== CUSTOM SEARCH API ENDPOINT =====================
 // Priority: Register early to ensure endpoint is available
 add_action('rest_api_init', 'proxyflow_register_search_endpoint', 10);
@@ -892,13 +884,52 @@ function proxyflow_search_handler($request)
                 }
             }
 
+            // Get price from recommended plan
+            $price = ''; // Default rỗng
+            if (is_array($pricing_plans)) {
+                foreach ($pricing_plans as $plan) {
+                    if (!empty($plan['is_recommended'])) {
+
+                        if (!empty($plan['price'])) {
+                            $price_value = trim($plan['price']);
+
+                            // Tách số và đơn vị
+                            // Ví dụ: "25 / GB" → ["25", "GB"]
+                            $parts = preg_split('/\/|\s\/\s/', $price_value);
+
+                            $number = trim($parts[0] ?? '');
+                            $unit   = trim($parts[1] ?? '');
+
+                            // Thêm dấu $
+                            if ($number !== '') {
+                                // Nếu số đã có $, không thêm nữa
+                                $number = str_replace('$', '', $number);
+                                $number = $number . '$';
+                            }
+
+                            // Ghép lại thành "60.34$ / GB"
+                            if ($unit !== '') {
+                                $price = "{$number} / {$unit}";
+                            } else {
+                                // Trường hợp không có đơn vị
+                                $price = $number;
+                            }
+                        }
+
+                        break;
+                    }
+                }
+            }
+
+
             $providers[] = array(
                 'title' => get_the_title(),
                 'link' => get_permalink(),
                 'logo' => isset($banner_data['logo']) ? $banner_data['logo'] : '',
                 'summary' => isset($banner_data['summary']) ? $banner_data['summary'] : '',
                 'rating' => isset($banner_data['rating']) ? floatval($banner_data['rating']) : 0,
-                'price' => $price
+                'price' => $price,
+                'category' => proxyflow_get_provider_category(get_the_ID())
             );
         }
         wp_reset_postdata();
@@ -939,6 +970,27 @@ function proxyflow_search_handler($request)
         'blogs' => $blogs,
         'total' => count($providers) + count($blogs)
     ), 200);
+}
+
+// ===================== HELPER FUNCTION - GET PROVIDER CATEGORY =====================
+function proxyflow_get_provider_category($post_id)
+{
+    $categories = get_the_category($post_id);
+
+    if (empty($categories)) {
+        return '';
+    }
+
+    foreach ($categories as $cat) {
+        $slug = $cat->slug;
+
+        // Map category slug to display name
+        if ($slug === 'premium') return 'Premium';
+        if ($slug === 'mid-range') return 'Mid-Range';
+        if ($slug === 'budget') return 'Budget';
+    }
+
+    return ''; // No matching category found
 }
 
 // ===================== DEBUG: Show available REST routes =====================

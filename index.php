@@ -158,14 +158,26 @@ $hero_data = wp_parse_args($hero_data, $defaults);
                         $summary = isset($banner_data['summary']) ? $banner_data['summary'] : 'No description available';
                         $rating = isset($banner_data['rating']) ? floatval($banner_data['rating']) : 0;
 
-                        // Get price from recommended plan
-                        $price = 0;
+                        // Get price from recommended plan - CẬP NHẬT PHẦN NÀY
+                        $price = '';
+                        $price_unit = '';
+
                         if (is_array($pricing_plans)) {
                             foreach ($pricing_plans as $plan) {
                                 if (isset($plan['is_recommended']) && $plan['is_recommended']) {
-                                    if (isset($plan['price'])) {
-                                        preg_match('/\d+/', $plan['price'], $matches);
-                                        $price = isset($matches[0]) ? intval($matches[0]) : 0;
+                                    if (isset($plan['price']) && !empty($plan['price'])) {
+                                        // Lấy nguyên giá trị như user nhập
+                                        $full_price = $plan['price'];
+
+                                        // Tách số và đơn vị (60.34 / GB hoặc 60 / IP)
+                                        if (preg_match('/^([\d,.]+)\s*\/\s*(.+)$/i', $full_price, $matches)) {
+                                            $price = trim($matches[1]); // Số tiền
+                                            $price_unit = trim($matches[2]); // Đơn vị
+                                        } else {
+                                            // Nếu không có format x / y, lấy toàn bộ
+                                            $price = trim($full_price);
+                                            $price_unit = 'GB'; // Default
+                                        }
                                     }
                                     break;
                                 }
@@ -255,8 +267,15 @@ $hero_data = wp_parse_args($hero_data, $defaults);
                             <div class="proxy-footer">
                                 <div class="proxy-price-box">
                                     <div class="price-label">STARTING FROM</div>
-                                    <div class="price-value">$<?php echo $price > 0 ? $price . '/GB' : 'Contact'; ?></div>
-                                    <!-- <div class="price-period">per month</div> -->
+                                    <div class="price-value">
+                                        <?php
+                                        if (!empty($price)) {
+                                            echo esc_html($price) . '$ / ' . esc_html($price_unit);
+                                        } else {
+                                            echo 'Contact';
+                                        }
+                                        ?>
+                                    </div>
                                 </div>
 
                                 <a href="<?php echo esc_url($post_url); ?>" class="btn-visit">
@@ -613,7 +632,7 @@ $hero_data = wp_parse_args($hero_data, $defaults);
             <div class="guides-slider-dots" id="guidesSliderDots"></div>
 
         <?php else: ?>
-            <p style="text-align: center; color: #666; padding: 40px 0;">No guides available yet.</p>
+            <p style="text-align: center; color: #666; padding: 40px 0;">No featured articles available yet.</p>
         <?php endif; ?>
 
         <div class="view-all">

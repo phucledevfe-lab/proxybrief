@@ -23,7 +23,58 @@
         <!-- Article -->
         <article class="right-content">
             <!-- Breadcrumb -->
-            <?php if (function_exists("rank_math_the_breadcrumbs")) rank_math_the_breadcrumbs(); ?>
+            <!-- Breadcrumb -->
+            <?php
+            if (function_exists("rank_math_the_breadcrumbs")) {
+                // Get original breadcrumbs
+                add_filter('rank_math/frontend/breadcrumb/items', 'custom_blog_breadcrumb_only', 10, 2);
+                function custom_blog_breadcrumb_only($crumbs, $class)
+                {
+                    // Chỉ xử lý trong context này
+                    static $processed = false;
+                    if ($processed) {
+                        return $crumbs;
+                    }
+                    $processed = true;
+
+                    $new_crumbs = array();
+                    $blog_added = false;
+
+                    foreach ($crumbs as $key => $crumb) {
+                        // Giữ Home
+                        if ($key === 0) {
+                            $new_crumbs[] = $crumb;
+                            continue;
+                        }
+
+                        // Check if category
+                        $is_category = false;
+                        if (isset($crumb[1])) {
+                            $is_category = (
+                                strpos($crumb[1], '/category/') !== false ||
+                                strpos($crumb[1], '/proxy/') !== false ||
+                                strpos($crumb[1], '/provider-review/') !== false
+                            );
+                        }
+
+                        // Replace category with Blog
+                        if ($is_category && !$blog_added) {
+                            $new_crumbs[] = array('Blog', home_url('/blog/'), false);
+                            $blog_added = true;
+                        } elseif (!$is_category) {
+                            $new_crumbs[] = $crumb;
+                        }
+                    }
+
+                    return $new_crumbs;
+                }
+
+                rank_math_the_breadcrumbs();
+
+                // Remove filter sau khi dùng xong
+                remove_filter('rank_math/frontend/breadcrumb/items', 'custom_blog_breadcrumb_only', 10);
+            }
+            ?>
 
             <div class="single-header">
                 <?php

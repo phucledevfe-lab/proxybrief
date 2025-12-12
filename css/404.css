@@ -1,0 +1,901 @@
+/* =============================================
+   404 PAGE STYLES - DARK THEME
+   ============================================= */
+
+.main-404 {
+  /* background: #0a0a0a; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  position: relative;
+}
+
+.error-404-container {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  width: 100%;
+  text-align: center;
+}
+
+/* 404 Hero Section - Image + Text in a row */
+.error-404-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+/* 404 Illustration */
+.error-404-illustration {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.error-404-illustration img {
+  width: 280px;
+  height: auto;
+}
+
+/* Error Text */
+.error-404-text {
+  flex: 0 0 auto;
+  text-align: left;
+}
+
+.error-404-title {
+  font-size: 48px;
+  font-weight: 800;
+  color: #00a2ff;
+  letter-spacing: 3px;
+}
+
+.error-404-subtitle {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+}
+
+.error-404-description {
+  font-size: 14px;
+  color: #9ca3af;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Search Section */
+.error-404-search {
+  margin: 30px 0;
+  position: relative;
+  width: 100%;
+}
+
+.error-search-form {
+  position: relative;
+  width: 100%;
+}
+
+.error-search-input {
+  width: 100%;
+  padding: 14px 50px 14px 20px;
+  border: 1px solid rgb(93 93 93);
+  border-radius: 8px;
+  color: #000;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.error-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.error-search-input:focus {
+  border-color: rgba(0, 162, 255, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.error-search-button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  background: #00000000;
+  border: none;
+  color: rgb(138 132 132);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.error-search-button:hover {
+  color: #00a2ff;
+}
+
+.error-search-button i {
+  font-size: 16px;
+}
+
+/* Category Buttons */
+.error-404-categories {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.error-category-btn {
+  padding: 10px 24px;
+  background: transparent;
+  border: 1px solid rgba(0, 162, 255, 0.3);
+  border-radius: 8px;
+  color: rgba(0, 162, 255, 0.8);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* .error-category-btn:first-child {
+  background: #00a2ff;
+  color: #ffffff;
+  border-color: #00a2ff;
+} */
+
+.error-category-btn:hover {
+  background: #00a2ff;
+  color: #ffffff;
+  border-color: #00a2ff;
+}
+
+.error-category-btn i {
+  font-size: 13px;
+}
+
+/* Home Button */
+.error-404-home {
+  margin-top: 20px;
+}
+
+.error-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 32px;
+  background: rgb(0 0 0 / 0.1);
+  border: none;
+  border-radius: 8px;
+  color: #0a0a0a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.error-home-btn:hover {
+  background: #68b5f5;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.error-home-btn i {
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-404 {
+    padding: 40px 20px;
+  }
+
+  .error-404-hero {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .error-404-text {
+    text-align: center;
+  }
+
+  .error-404-title {
+    font-size: 38px;
+  }
+
+  .error-404-subtitle {
+    font-size: 20px;
+  }
+
+  .error-404-description {
+    font-size: 13px;
+  }
+
+  .error-404-illustration img {
+    width: 240px;
+  }
+
+  .error-search-input {
+    padding: 12px 45px 12px 18px;
+    font-size: 13px;
+  }
+
+  .error-category-btn {
+    padding: 9px 20px;
+    font-size: 12px;
+  }
+
+  .error-home-btn {
+    padding: 11px 28px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-404 {
+    padding: 30px 15px;
+  }
+
+  .error-404-container {
+    max-width: 100%;
+  }
+
+  .error-404-title {
+    font-size: 32px;
+  }
+
+  .error-404-subtitle {
+    font-size: 18px;
+  }
+
+  .error-404-illustration img {
+    width: 200px;
+  }
+
+  .error-404-categories {
+    gap: 10px;
+  }
+
+  .error-category-btn {
+    padding: 8px 18px;
+    font-size: 12px;
+  }
+}
+
+/* =============================================
+   404 PAGE STYLES - DARK THEME
+   ============================================= */
+
+.main-404 {
+  /* background: #0a0a0a; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  position: relative;
+}
+
+.error-404-container {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  width: 100%;
+  text-align: center;
+}
+
+/* 404 Hero Section - Image + Text in a row */
+.error-404-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+/* 404 Illustration */
+.error-404-illustration {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.error-404-illustration img {
+  width: 280px;
+  height: auto;
+}
+
+/* Error Text */
+.error-404-text {
+  flex: 0 0 auto;
+  text-align: left;
+}
+
+.error-404-title {
+  font-size: 48px;
+  font-weight: 800;
+  color: #00a2ff;
+  letter-spacing: 3px;
+}
+
+.error-404-subtitle {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+}
+
+.error-404-description {
+  font-size: 14px;
+  color: #9ca3af;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Search Section */
+.error-404-search {
+  margin: 30px 0;
+  position: relative;
+  width: 100%;
+}
+
+.error-search-form {
+  position: relative;
+  width: 100%;
+}
+
+.error-search-input {
+  width: 100%;
+  padding: 14px 50px 14px 20px;
+  border: 1px solid rgb(93 93 93);
+  border-radius: 8px;
+  color: #000;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.error-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.error-search-input:focus {
+  border-color: rgba(0, 162, 255, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.error-search-button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  background: #00000000;
+  border: none;
+  color: rgb(138 132 132);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.error-search-button:hover {
+  color: #00a2ff;
+}
+
+.error-search-button i {
+  font-size: 16px;
+}
+
+/* Category Buttons */
+.error-404-categories {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.error-category-btn {
+  padding: 10px 24px;
+  background: transparent;
+  border: 1px solid rgba(0, 162, 255, 0.3);
+  border-radius: 8px;
+  color: rgba(0, 162, 255, 0.8);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.error-category-btn:hover {
+  background: #00a2ff;
+  color: #ffffff;
+  border-color: #00a2ff;
+}
+
+.error-category-btn i {
+  font-size: 13px;
+}
+
+/* Home Button */
+.error-404-home {
+  margin-top: 20px;
+}
+
+.error-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 32px;
+  background: rgb(0 0 0 / 0.1);
+  border: none;
+  border-radius: 8px;
+  color: #0a0a0a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.error-home-btn:hover {
+  background: #68b5f5;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.error-home-btn i {
+  font-size: 14px;
+}
+
+/* =============================================
+   SEARCH DROPDOWN STYLES FOR 404 PAGE
+   ============================================= */
+
+/* Dropdown Container */
+.error-search-form .search-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  max-height: 500px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.error-search-form .search-dropdown::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.error-search-form .search-dropdown.search-dropdown-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.error-search-form .search-dropdown-content {
+  padding: 12px;
+  overflow-x: hidden;
+}
+
+/* Loading State */
+.error-search-form .search-loading {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+  color: #6b7280;
+}
+
+.error-search-form .search-dropdown.loading .search-loading {
+  display: block;
+}
+
+.error-search-form .search-dropdown.loading .search-results {
+  display: none;
+}
+
+.error-search-form .search-loading i {
+  font-size: 32px;
+  margin-bottom: 12px;
+  display: block;
+  color: #00a2ff;
+}
+
+.error-search-form .search-loading span {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Empty State */
+.error-search-form .search-empty {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+  color: #6b7280;
+}
+
+.error-search-form .search-dropdown.empty .search-empty {
+  display: block;
+}
+
+.error-search-form .search-dropdown.empty .search-results {
+  display: none;
+}
+
+.error-search-form .search-empty i {
+  font-size: 48px;
+  margin-bottom: 16px;
+  display: block;
+  color: #d1d5db;
+}
+
+.error-search-form .search-empty p {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+  color: #374151;
+}
+
+.error-search-form .search-empty span {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* Error State */
+.error-search-form .search-error {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+  color: #dc2626;
+}
+
+.error-search-form .search-dropdown.error .search-error {
+  display: block;
+}
+
+.error-search-form .search-dropdown.error .search-results {
+  display: none;
+}
+
+.error-search-form .search-error i {
+  font-size: 48px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.error-search-form .search-error p {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+
+.error-search-form .search-error .error-details {
+  font-size: 13px;
+  color: #ef4444;
+}
+
+/* Search Section */
+.error-search-form .search-section {
+  margin-bottom: 16px;
+}
+
+.error-search-form .search-section:last-child {
+  margin-bottom: 0;
+}
+
+.error-search-form .search-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #f9fafb;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.error-search-form .search-section-header i {
+  font-size: 14px;
+  color: #00a2ff;
+}
+
+.error-search-form .search-section-header span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #374151;
+}
+
+/* Search Result Item */
+.error-search-form .search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.error-search-form .search-result-item:hover {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+}
+
+.error-search-form .search-result-item.selected {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+/* Result Image */
+.error-search-form .search-result-image {
+  flex: 0 0 50px;
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f9fafb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-search-form .search-result-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.error-search-form .search-result-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: 20px;
+}
+
+/* Result Content */
+.error-search-form .search-result-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.error-search-form .search-result-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.error-search-form .search-result-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  text-align: left;
+}
+
+.error-search-form .search-result-title mark {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+.error-search-form .search-result-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f59e0b;
+  flex-shrink: 0;
+}
+
+.error-search-form .search-result-rating i {
+  font-size: 11px;
+}
+
+.error-search-form .search-result-excerpt {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 4px 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-align: left;
+}
+
+.error-search-form .search-result-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.error-search-form .search-result-price {
+  font-size: 13px;
+  font-weight: 600;
+  color: #059669;
+}
+
+.error-search-form .provider-category {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.error-search-form .provider-category.premium {
+  background: #ffc50f;
+  color: #fff;
+}
+
+.error-search-form .provider-category.mid-range {
+  background: #b6ceb4;
+  color: #fff;
+}
+
+.error-search-form .provider-category.budget {
+  background: #b6771d;
+  color: #fff;
+}
+
+.error-search-form .search-result-meta {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.error-search-form .search-result-meta i {
+  font-size: 10px;
+}
+
+/* Result Arrow */
+.error-search-form .search-result-arrow {
+  flex: 0 0 auto;
+  color: #d1d5db;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.error-search-form .search-result-item:hover .search-result-arrow {
+  color: #00a2ff;
+  transform: translateX(4px);
+}
+
+/* Custom Scrollbar for Dropdown - HIDDEN */
+.error-search-form .search-dropdown::-webkit-scrollbar {
+  display: none;
+}
+
+/* Firefox */
+.error-search-form .search-dropdown {
+  scrollbar-width: none;
+}
+
+/* IE and Edge */
+.error-search-form .search-dropdown {
+  -ms-overflow-style: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-404 {
+    padding: 40px 20px;
+  }
+
+  .error-404-hero {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .error-404-text {
+    text-align: center;
+  }
+
+  .error-404-title {
+    font-size: 38px;
+  }
+
+  .error-404-subtitle {
+    font-size: 20px;
+  }
+
+  .error-404-description {
+    font-size: 13px;
+  }
+
+  .error-404-illustration img {
+    width: 240px;
+  }
+
+  .error-search-input {
+    padding: 12px 45px 12px 18px;
+    font-size: 13px;
+  }
+
+  .error-category-btn {
+    padding: 9px 20px;
+    font-size: 12px;
+  }
+
+  .error-home-btn {
+    padding: 11px 28px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-404 {
+    padding: 30px 15px;
+  }
+
+  .error-404-container {
+    max-width: 100%;
+  }
+
+  .error-404-title {
+    font-size: 32px;
+  }
+
+  .error-404-subtitle {
+    font-size: 18px;
+  }
+
+  .error-404-illustration img {
+    width: 200px;
+  }
+
+  .error-404-categories {
+    gap: 10px;
+  }
+
+  .error-category-btn {
+    padding: 8px 18px;
+    font-size: 12px;
+  }
+}

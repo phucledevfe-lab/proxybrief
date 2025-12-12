@@ -20,9 +20,7 @@ document.querySelector(".btn-sign-in").addEventListener("click", function (e) {
   showToast("⚠️ Chức năng dành cho nhà phát triển!");
 });
 
-document
-  .querySelector(".btn-start-free")
-  .addEventListener("click", function (e) {
-    e.preventDefault();
-    showToast("⚠️ Tính năng này hiện chưa khả dụng!");
-  });
+document.querySelector(".btn-start-free").addEventListener("click", function (e) {
+  e.preventDefault();
+  showToast("⚠️ Tính năng này hiện chưa khả dụng!");
+});

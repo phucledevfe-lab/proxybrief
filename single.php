@@ -286,7 +286,50 @@ if ($is_provider_review) {
     <!-- Banner Content -->
     <div class="banner-content">
         <div class="wrapper">
-            <?php if (function_exists("rank_math_the_breadcrumbs")) rank_math_the_breadcrumbs(); ?>
+            <!-- Breadcrumb -->
+            <?php
+            if (function_exists("rank_math_the_breadcrumbs")) {
+                // Custom breadcrumb cho Reviews page và single provider review
+                add_filter('rank_math/frontend/breadcrumb/items', 'custom_reviews_breadcrumb', 10, 2);
+                function custom_reviews_breadcrumb($crumbs, $class)
+                {
+                    $new_crumbs = array();
+
+                    foreach ($crumbs as $key => $crumb) {
+                        // Giữ Home breadcrumb
+                        if ($key === 0) {
+                            $new_crumbs[] = $crumb;
+                            continue;
+                        }
+
+                        // Check nếu là "Provider Review" category
+                        if (
+                            isset($crumb[0]) &&
+                            ($crumb[0] === 'Provider Review' ||
+                                $crumb[0] === 'provider-review' ||
+                                (isset($crumb[1]) && strpos($crumb[1], '/reviews/') !== false))
+                        ) {
+                            // Thay thế bằng "Reviews"
+                            $new_crumbs[] = array(
+                                'Reviews',
+                                home_url('/reviews/'),
+                                false
+                            );
+                        } else {
+                            // Giữ nguyên các breadcrumb khác
+                            $new_crumbs[] = $crumb;
+                        }
+                    }
+
+                    return $new_crumbs;
+                }
+
+                rank_math_the_breadcrumbs();
+
+                // Remove filter sau khi dùng xong
+                remove_filter('rank_math/frontend/breadcrumb/items', 'custom_reviews_breadcrumb', 10);
+            }
+            ?>
 
             <div class="card-wrapper">
                 <div class="left-section">
@@ -373,9 +416,20 @@ if ($is_provider_review) {
                         <?php if ($recommended_plan): ?>
                             <div class="recommended-plan-box">
                                 <div class="box-pricing-header-banner">
-                                    <!-- <div class="plan-badge">Professional</div> -->
                                     <div class="plan-price">
-                                        <span class="currency">$</span><?php echo esc_html($recommended_plan['price']); ?>
+                                        <?php
+                                        $price_value = $recommended_plan['price'];
+
+                                        // Tách số và đơn vị (60.34 / GB hoặc 60 / IP)
+                                        if (preg_match('/^([\d,.]+)\s*\/\s*(.+)$/i', $price_value, $matches)) {
+                                            $number = trim($matches[1]); // Số tiền
+                                            $unit = trim($matches[2]); // Đơn vị
+                                            echo '<span class="currency">' . esc_html($number) . '$</span> / ' . esc_html($unit);
+                                        } else {
+                                            // Nếu không có format x / y, hiển thị bình thường
+                                            echo '<span class="currency">' . esc_html($price_value) . '$</span>';
+                                        }
+                                        ?>
                                     </div>
                                 </div>
                             </div>

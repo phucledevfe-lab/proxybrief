@@ -109,7 +109,7 @@ function render_hero_section_metabox($post)
             color: #1d2327;
             margin: 0 0 20px 0;
             padding-bottom: 15px;
-            border-bottom: 3px solid #2271b1;
+            border-bottom: 3px solid #0e88f9;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -153,7 +153,7 @@ function render_hero_section_metabox($post)
 
         .form-field input:focus,
         .form-field textarea:focus {
-            border-color: #2271b1;
+            border-color: #0e88f9;
             outline: none;
             box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.1);
         }
@@ -180,7 +180,7 @@ function render_hero_section_metabox($post)
             background: #f0f6fc;
             border-radius: 8px;
             font-size: 20px;
-            color: #2271b1;
+            color: #0e88f9;
             margin-top: 8px;
         }
 
@@ -222,7 +222,7 @@ function render_hero_section_metabox($post)
             background: linear-gradient(135deg, #f0f6fc 0%, #e3f2fd 100%);
             padding: 15px;
             border-radius: 8px;
-            border: 2px solid #2271b1;
+            border: 2px solid #0e88f9;
         }
 
         .save-reminder {
@@ -462,52 +462,51 @@ function render_hero_section_metabox($post)
 // ===================== SAVE META BOX DATA =====================
 function save_hero_section_metabox($post_id)
 {
-    // Security checks
-    if (!isset($_POST['hero_section_nonce_field']) || !wp_verify_nonce($_POST['hero_section_nonce_field'], 'hero_section_nonce')) {
+    if (
+        !isset($_POST['hero_section_nonce_field']) ||
+        !wp_verify_nonce($_POST['hero_section_nonce_field'], 'hero_section_nonce')
+    ) {
         return;
     }
 
-    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
-        return;
-    }
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+    if (!current_user_can('edit_post', $post_id)) return;
+    if (get_post_type($post_id) !== 'hero_section') return;
 
-    if (!current_user_can('edit_post', $post_id)) {
-        return;
-    }
+    if (!isset($_POST['hero_data'])) return;
 
-    // Kiểm tra post type
-    if (get_post_type($post_id) !== 'hero_section') {
-        return;
-    }
+    $hero_data = array(
+        'tag_text'      => sanitize_text_field(wp_unslash($_POST['hero_data']['tag_text'])),
+        'main_title'    => sanitize_text_field(wp_unslash($_POST['hero_data']['main_title'])),
 
-    // Save data
-    if (isset($_POST['hero_data'])) {
-        $hero_data = array(
-            'tag_text' => sanitize_text_field($_POST['hero_data']['tag_text']),
-            'main_title' => sanitize_text_field($_POST['hero_data']['main_title']),
-            'description' => sanitize_textarea_field($_POST['hero_data']['description']),
-            'btn1_text' => sanitize_text_field($_POST['hero_data']['btn1_text']),
-            'btn1_url' => esc_url_raw($_POST['hero_data']['btn1_url']),
-            'btn2_text' => sanitize_text_field($_POST['hero_data']['btn2_text']),
-            'btn2_url' => esc_url_raw($_POST['hero_data']['btn2_url']),
-            'stat1_icon' => sanitize_text_field($_POST['hero_data']['stat1_icon']),
-            'stat1_text' => sanitize_text_field($_POST['hero_data']['stat1_text']),
-            'stat2_icon' => sanitize_text_field($_POST['hero_data']['stat2_icon']),
-            'stat2_text' => sanitize_text_field($_POST['hero_data']['stat2_text']),
-            'stat3_icon' => sanitize_text_field($_POST['hero_data']['stat3_icon']),
-            'stat3_text' => sanitize_text_field($_POST['hero_data']['stat3_text']),
-            'hero_image' => esc_url_raw($_POST['hero_data']['hero_image']),
-            'badge_text' => sanitize_text_field($_POST['hero_data']['badge_text']),
-            'metric1_label' => sanitize_text_field($_POST['hero_data']['metric1_label']),
-            'metric1_value' => sanitize_text_field($_POST['hero_data']['metric1_value']),
-            'metric2_label' => sanitize_text_field($_POST['hero_data']['metric2_label']),
-            'metric2_value' => sanitize_text_field($_POST['hero_data']['metric2_value']),
-            'metric3_label' => sanitize_text_field($_POST['hero_data']['metric3_label']),
-            'metric3_value' => sanitize_text_field($_POST['hero_data']['metric3_value'])
-        );
+        // TEXT DÀI → KHÔNG DÙNG sanitize_textarea_field
+        'description'   => wp_kses_post(wp_unslash($_POST['hero_data']['description'])),
 
-        update_post_meta($post_id, '_hero_section_data', maybe_serialize($hero_data));
-    }
+        'btn1_text'     => sanitize_text_field(wp_unslash($_POST['hero_data']['btn1_text'])),
+        'btn1_url'      => esc_url_raw(wp_unslash($_POST['hero_data']['btn1_url'])),
+        'btn2_text'     => sanitize_text_field(wp_unslash($_POST['hero_data']['btn2_text'])),
+        'btn2_url'      => esc_url_raw(wp_unslash($_POST['hero_data']['btn2_url'])),
+
+        'stat1_icon'    => sanitize_text_field(wp_unslash($_POST['hero_data']['stat1_icon'])),
+        'stat1_text'    => sanitize_text_field(wp_unslash($_POST['hero_data']['stat1_text'])),
+        'stat2_icon'    => sanitize_text_field(wp_unslash($_POST['hero_data']['stat2_icon'])),
+        'stat2_text'    => sanitize_text_field(wp_unslash($_POST['hero_data']['stat2_text'])),
+        'stat3_icon'    => sanitize_text_field(wp_unslash($_POST['hero_data']['stat3_icon'])),
+        'stat3_text'    => sanitize_text_field(wp_unslash($_POST['hero_data']['stat3_text'])),
+
+        'hero_image'    => esc_url_raw(wp_unslash($_POST['hero_data']['hero_image'])),
+        'badge_text'    => sanitize_text_field(wp_unslash($_POST['hero_data']['badge_text'])),
+
+        'metric1_label' => sanitize_text_field(wp_unslash($_POST['hero_data']['metric1_label'])),
+        'metric1_value' => sanitize_text_field(wp_unslash($_POST['hero_data']['metric1_value'])),
+        'metric2_label' => sanitize_text_field(wp_unslash($_POST['hero_data']['metric2_label'])),
+        'metric2_value' => sanitize_text_field(wp_unslash($_POST['hero_data']['metric2_value'])),
+        'metric3_label' => sanitize_text_field(wp_unslash($_POST['hero_data']['metric3_label'])),
+        'metric3_value' => sanitize_text_field(wp_unslash($_POST['hero_data']['metric3_value'])),
+    );
+
+    // ❌ KHÔNG maybe_serialize
+    update_post_meta($post_id, '_hero_section_data', $hero_data);
 }
 add_action('save_post', 'save_hero_section_metabox');
 

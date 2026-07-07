@@ -1,6 +1,7 @@
 /* ===================== ABOUT US PAGE ===================== */
 .main-about {
   max-width: 1000px;
+  width: 100%;
   margin: 0 auto;
   padding: 40px 20px;
 }
@@ -25,24 +26,56 @@
   line-height: 1.2;
 }
 
+.page-content .wp-caption {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100% !important;
+}
+
+.page-content img {
+  width: 80% !important;
+}
+
 /* Page Content */
 .page-content {
   font-size: 16px;
   line-height: 1.8;
-  color: #333;
 }
 
 .page-content p {
-  margin-bottom: 20px;
+  margin: 10px 0;
+  line-height: 22px;
+  font-size: 14px;
+  font-weight: 300;
+}
+
+h2.wp-block-heading {
+  font-size: 32px;
+  font-weight: 510;
+  margin: 15px 0;
+}
+
+h3.wp-block-heading {
+  font-size: 24px;
+  font-weight: 510;
+  margin: 15px 0;
+}
+
+h4.wp-block-heading {
+  font-size: 18px;
+  font-weight: 510;
+  margin: 15px 0;
 }
 
 .page-content a {
-  color: #3498db;
+  color: #188ffe;
   text-decoration: underline;
 }
 
 .page-content a:hover {
-  color: #2980b9;
+  color: #0e88f9;
 }
 
 /* Contact Info Box */
@@ -118,4 +151,15 @@
     padding: 15px 20px;
     font-size: 14px;
   }
+}
+
+.page-content h1 {
+  font-size: 58px;
+  line-height: 75px;
+}
+
+.page-content h2 {
+  font-size: 32px;
+  font-weight: 510;
+  margin: 15px 0;
 }

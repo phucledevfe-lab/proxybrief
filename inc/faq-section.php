@@ -58,8 +58,13 @@ function render_faq_items_metabox($post)
 {
     wp_nonce_field('faq_items_nonce', 'faq_items_nonce_field');
 
+    // Bỏ maybe_unserialize vì WordPress tự động unserialize
     $faqs = get_post_meta($post->ID, '_faq_items', true);
-    $faqs = $faqs ? maybe_unserialize($faqs) : array();
+
+    // Đảm bảo $faqs là array
+    if (!is_array($faqs)) {
+        $faqs = array();
+    }
 ?>
 
     <style>
@@ -148,6 +153,7 @@ function render_faq_items_metabox($post)
 
 function save_faq_items_metabox($post_id)
 {
+    // Security checks
     if (
         !isset($_POST['faq_items_nonce_field']) ||
         !wp_verify_nonce($_POST['faq_items_nonce_field'], 'faq_items_nonce')
@@ -163,17 +169,36 @@ function save_faq_items_metabox($post_id)
         return;
     }
 
-    if (isset($_POST['faq_items'])) {
+    // ✅ GIẢI PHÁP: Dùng stripslashes_deep() thay vì wp_unslash()
+    if (isset($_POST['faq_items']) && is_array($_POST['faq_items'])) {
+
+        // Strip slashes cho toàn bộ array một lần
+        $faq_items_clean = stripslashes_deep($_POST['faq_items']);
+
         $faqs = array();
-        foreach ($_POST['faq_items'] as $faq) {
-            if (!empty($faq['question']) && !empty($faq['answer'])) {
+
+        foreach ($faq_items_clean as $faq) {
+            $question = isset($faq['question']) ? trim($faq['question']) : '';
+            $answer = isset($faq['answer']) ? trim($faq['answer']) : '';
+
+            // Sanitize KHÔNG làm mất dấu nháy
+            if (!empty($question) && !empty($answer)) {
                 $faqs[] = array(
-                    'question' => sanitize_text_field($faq['question']),
-                    'answer' => sanitize_textarea_field($faq['answer'])
+                    'question' => sanitize_text_field($question),
+                    'answer' => sanitize_textarea_field($answer)
                 );
             }
         }
-        update_post_meta($post_id, '_faq_items', maybe_serialize($faqs));
+
+        // Lưu hoặc xóa
+        if (!empty($faqs)) {
+            update_post_meta($post_id, '_faq_items', $faqs);
+        } else {
+            delete_post_meta($post_id, '_faq_items');
+        }
+    } else {
+        // Không có data -> xóa meta
+        delete_post_meta($post_id, '_faq_items');
     }
 }
 add_action('save_post_faq', 'save_faq_items_metabox');

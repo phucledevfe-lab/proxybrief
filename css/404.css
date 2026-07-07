@@ -19,26 +19,12 @@
   text-align: center;
 }
 
-/* 404 Hero Section - Image + Text in a row */
-.error-404-hero {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 30px;
-  margin-bottom: 30px;
-}
-
 /* 404 Illustration */
 .error-404-illustration {
   flex: 0 0 auto;
   display: flex;
   justify-content: center;
   align-items: center;
-}
-
-.error-404-illustration img {
-  width: 280px;
-  height: auto;
 }
 
 /* Error Text */
@@ -50,7 +36,7 @@
 .error-404-title {
   font-size: 48px;
   font-weight: 800;
-  color: #00a2ff;
+  color: #188ffe;
   letter-spacing: 3px;
 }
 
@@ -69,34 +55,11 @@
 
 /* Search Section */
 .error-404-search {
-  margin: 30px 0;
+  margin: 30px 0 50px;
   position: relative;
   width: 100%;
-}
-
-.error-search-form {
-  position: relative;
-  width: 100%;
-}
-
-.error-search-input {
-  width: 100%;
-  padding: 14px 50px 14px 20px;
-  border: 1px solid rgb(93 93 93);
-  border-radius: 8px;
-  color: #000;
-  font-size: 14px;
-  outline: none;
-  transition: all 0.3s ease;
-}
-
-.error-search-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.error-search-input:focus {
-  border-color: rgba(0, 162, 255, 0.5);
-  background: rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: center;
 }
 
 .error-search-button {
@@ -117,7 +80,7 @@
 }
 
 .error-search-button:hover {
-  color: #00a2ff;
+  color: #0e88f9;
 }
 
 .error-search-button i {
@@ -150,15 +113,15 @@
 }
 
 /* .error-category-btn:first-child {
-  background: #00a2ff;
+  background: #188ffe;
   color: #ffffff;
-  border-color: #00a2ff;
+  border-color: #188ffe;
 } */
 
 .error-category-btn:hover {
-  background: #00a2ff;
+  background: #0e88f9;
   color: #ffffff;
-  border-color: #00a2ff;
+  border-color: #188ffe;
 }
 
 .error-category-btn i {
@@ -170,41 +133,10 @@
   margin-top: 20px;
 }
 
-.error-home-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 32px;
-  background: rgb(0 0 0 / 0.1);
-  border: none;
-  border-radius: 8px;
-  color: #0a0a0a;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.error-home-btn:hover {
-  background: #68b5f5;
-  color: #fff;
-  transform: translateY(-2px);
-}
-
-.error-home-btn i {
-  font-size: 14px;
-}
-
 /* Responsive */
 @media (max-width: 768px) {
   .main-404 {
     padding: 40px 20px;
-  }
-
-  .error-404-hero {
-    flex-direction: column;
-    gap: 20px;
   }
 
   .error-404-text {
@@ -223,23 +155,9 @@
     font-size: 13px;
   }
 
-  .error-404-illustration img {
-    width: 240px;
-  }
-
-  .error-search-input {
-    padding: 12px 45px 12px 18px;
-    font-size: 13px;
-  }
-
   .error-category-btn {
     padding: 9px 20px;
     font-size: 12px;
-  }
-
-  .error-home-btn {
-    padding: 11px 28px;
-    font-size: 13px;
   }
 }
 
@@ -258,10 +176,6 @@
 
   .error-404-subtitle {
     font-size: 18px;
-  }
-
-  .error-404-illustration img {
-    width: 200px;
   }
 
   .error-404-categories {
@@ -301,7 +215,7 @@
   align-items: center;
   justify-content: center;
   gap: 30px;
-  margin-bottom: 30px;
+  margin-top: 30px;
 }
 
 /* 404 Illustration */
@@ -310,10 +224,11 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 30px 0;
 }
 
 .error-404-illustration img {
-  width: 280px;
+  width: 180px;
   height: auto;
 }
 
@@ -326,7 +241,7 @@
 .error-404-title {
   font-size: 48px;
   font-weight: 800;
-  color: #00a2ff;
+  color: #188ffe;
   letter-spacing: 3px;
 }
 
@@ -343,23 +258,16 @@
   margin: 0;
 }
 
-/* Search Section */
-.error-404-search {
-  margin: 30px 0;
-  position: relative;
-  width: 100%;
-}
-
 .error-search-form {
   position: relative;
-  width: 100%;
+  width: 63%;
 }
 
 .error-search-input {
   width: 100%;
   padding: 14px 50px 14px 20px;
-  border: 1px solid rgb(93 93 93);
-  border-radius: 8px;
+  border: 1px solid rgba(93, 93, 93, 0.349);
+  border-radius: 50px;
   color: #000;
   font-size: 14px;
   outline: none;
@@ -393,7 +301,7 @@
 }
 
 .error-search-button:hover {
-  color: #00a2ff;
+  color: #188ffe;
 }
 
 .error-search-button i {
@@ -415,7 +323,7 @@
   border: 1px solid rgba(0, 162, 255, 0.3);
   border-radius: 8px;
   color: rgba(0, 162, 255, 0.8);
-  font-size: 13px;
+  font-size: 10px;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -426,9 +334,9 @@
 }
 
 .error-category-btn:hover {
-  background: #00a2ff;
+  background: #0e88f9;
   color: #ffffff;
-  border-color: #00a2ff;
+  border-color: #188ffe;
 }
 
 .error-category-btn i {
@@ -447,7 +355,7 @@
   padding: 12px 32px;
   background: rgb(0 0 0 / 0.1);
   border: none;
-  border-radius: 8px;
+  border-radius: 50px;
   color: #0a0a0a;
   font-size: 14px;
   font-weight: 600;
@@ -457,7 +365,7 @@
 }
 
 .error-home-btn:hover {
-  background: #68b5f5;
+  background: #0e88f9;
   color: #fff;
   transform: translateY(-2px);
 }
@@ -527,7 +435,7 @@
   font-size: 32px;
   margin-bottom: 12px;
   display: block;
-  color: #00a2ff;
+  color: #188ffe;
 }
 
 .error-search-form .search-loading span {
@@ -624,7 +532,7 @@
 
 .error-search-form .search-section-header i {
   font-size: 14px;
-  color: #00a2ff;
+  color: #188ffe;
 }
 
 .error-search-form .search-section-header span {
@@ -803,7 +711,7 @@
 }
 
 .error-search-form .search-result-item:hover .search-result-arrow {
-  color: #00a2ff;
+  color: #188ffe;
   transform: translateX(4px);
 }
 

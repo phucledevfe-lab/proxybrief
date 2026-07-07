@@ -13,8 +13,9 @@
         <div class="wrapper">
             <div class="header">
                 <a href="<?php echo home_url('/'); ?>" class="header-left">
-                    <div class="header-logo"></div>
-                    <div class="header-name">ProxyFlow</div>
+                    <div class="header-logo">
+                        <img src="<?php echo get_template_directory_uri(); ?>/images/Proxybrief primary logo.png" alt="">
+                    </div>
                 </a>
 
                 <div class="header-menu">
@@ -26,15 +27,14 @@
                                 'container'      => false,
                                 'menu_class'     => 'header-menu-list',
                                 'fallback_cb'    => false,
-                                'depth'          => 1
+                                'depth'          => 2,
+                                'walker'         => new Soaplite_Dropdown_Walker(),
                             ));
                         } else {
                             echo '<ul class="header-menu-list">';
                             echo '<li><a href="' . home_url('/') . '">proxies</a></li>';
                             echo '<li><a href="' . home_url('/reviews') . '">reviews</a></li>';
                             echo '<li><a href="' . home_url('/blog') . '">blog</a></li>';
-                            echo '<li><a href="#">licenses</a></li>';
-                            echo '<li><a href="#">compliance</a></li>';
                             echo '</ul>';
                         }
                         ?>
@@ -57,9 +57,6 @@
                             </button>
                         </form>
                     </div>
-                    
-                    <a href="#" class="btn btn-sign-in">sign in</a>
-                    <a href="#" class="btn btn-start-free">Start Free Trial</a>
                 </div>
 
                 <!-- Mobile Search - Next to hamburger icon -->
@@ -94,9 +91,10 @@
                     wp_nav_menu(array(
                         'theme_location' => 'primary-menu',
                         'container'      => false,
-                        'menu_class'     => 'header-menu-list',
+                        'menu_class'     => 'header-menu-list mobile-menu-list',
                         'fallback_cb'    => false,
-                        'depth'          => 1
+                        'depth'          => 2,
+                        'walker'         => new Soaplite_Dropdown_Walker(),
                     ));
                 } else {
                     echo '<ul class="header-menu-list">';
@@ -107,10 +105,7 @@
                 }
                 ?>
             </nav>
-            <div class="mobile-menu-buttons">
-                <a href="<?php echo esc_url(home_url('/')); ?>" class="btn btn-sign-in">sign in</a>
-                <a href="<?php echo esc_url(home_url('/')); ?>" class="btn btn-start-free">Start Free Trial</a>
-            </div>
+
         </div>
     </header>
 
@@ -121,6 +116,7 @@
         }
 
         @media (max-width: 1024px) {
+
             /* Show mobile search on tablet/mobile */
             .mobile-search {
                 display: flex !important;

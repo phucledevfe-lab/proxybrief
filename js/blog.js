@@ -29,6 +29,26 @@ function closeMobileMenu() {
 
 document.addEventListener("DOMContentLoaded", () => {
   closeIcon.style.display = "none";
+
+  // Mobile submenu accordion toggle
+  document.querySelectorAll(".mobile-menu-list .menu-item-has-children > a").forEach((link) => {
+    link.addEventListener("click", function (e) {
+      const parent = this.closest(".menu-item-has-children");
+      const isOpen = parent.classList.contains("open");
+
+      // Đóng tất cả các submenu khác cùng cấp
+      parent.parentElement.querySelectorAll(".menu-item-has-children.open").forEach((el) => {
+        if (el !== parent) el.classList.remove("open");
+      });
+
+      if (isOpen) {
+        parent.classList.remove("open");
+      } else {
+        parent.classList.add("open");
+        e.preventDefault(); // Chặn navigate khi mở submenu lần đầu
+      }
+    });
+  });
 });
 
 window.addEventListener("resize", () => {

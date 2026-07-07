@@ -1,5 +1,5 @@
 .main-blog {
-  margin-top: 75px;
+  margin-top: 88px;
 }
 
 .content-tiltle {
@@ -7,29 +7,21 @@
   font-weight: 500;
   line-height: 1.1;
   margin: 24px 0;
-  color: #60a5fa;
-}
-
-/* Content categories */
-.content-title {
-  font-weight: 500;
-  font-size: medium;
-  margin: 20px 0;
+  color: #188ffe;
 }
 
 .btn-cate {
   outline: none;
-  padding: 5px 15px;
-  border-radius: 15px;
+  padding: 0px 15px;
+  border-radius: 5px;
   border: 1px solid #e3e4e8;
   cursor: pointer;
-  margin-right: 10px;
   background-color: #fff;
   transition: all 0.3s ease-in-out;
 }
 
 .btn-cate:hover {
-  background: #68b5f5;
+  background: #0e88f9;
   transform: scale(1.05);
 }
 
@@ -50,7 +42,7 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  background: rgba(104, 181, 245, 0.9);
+  background: #37a955;
   color: white;
   padding: 6px 14px;
   border-radius: 10px;
@@ -62,7 +54,7 @@
 }
 
 .blog-card:hover .category-tag {
-  background: rgba(104, 181, 245, 1);
+  background: #1eb245;
   transform: scale(1.05);
 }
 
@@ -106,6 +98,23 @@
   }
 }
 
-.toc-title {
-  margin-bottom: 10px;
+.content-btn {
+  display: flex;
+  align-items: center;
+  margin-top: 40px;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.content-cate {
+    margin-bottom: 40px;
+}
+
+@media (max-width: 1024px) {
+  .content-btn {
+    top: 78px;
+  }
+  .main-blog {
+    margin-top: 78px;
+  }
 }

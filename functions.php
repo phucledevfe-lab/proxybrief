@@ -1,41 +1,101 @@
 <?php
 
 /**
- * ProxyFlow Theme Functions
+ * soaplite Theme Functions
  * Using Categories to separate Blog and Provider Reviews
  */
+// Include Proxies Meta Boxes
+require_once get_template_directory() . '/inc/proxies-meta-boxes.php';
+// Include home sections manager
+require_once get_template_directory() . '/inc/home-sections-manager.php';
+// Include Category SEO Content Meta (WP Editor in Edit Category)
+require_once get_template_directory() . '/inc/category-seo-meta.php';
 
 // ===================== BASIC SETUP =====================
-add_filter('show_admin_bar', '__return_false');
+// add_filter('show_admin_bar', '__return_false');
 add_theme_support('post-thumbnails');
 
 // ===================== ENQUEUE ASSETS =====================
-function proxyflow_theme_enqueue_assets()
+function soaplite_theme_enqueue_assets()
 {
     // CSS
     wp_enqueue_style('main-style', get_stylesheet_directory_uri() . '/style.css', array(), filemtime(get_stylesheet_directory() . '/style.css'));
     wp_enqueue_style('font-icon', '//cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css', array(), '1.0', 'all');
     wp_enqueue_style('font-text', '//fonts.googleapis.com', array(), '1.0', 'all');
 
-    $css_files = ['blog', 'post', 'review', 'home', 'provider', 'about', '404', 'search'];
+    $css_files = ['blog', 'post', 'review', 'home', 'provider', 'about', '404', 'search', 'unified-toc-styles', 'author'];
     foreach ($css_files as $file) {
-        wp_enqueue_style("proxyflow-{$file}", get_template_directory_uri() . "/css/{$file}.css", array(), filemtime(get_stylesheet_directory() . "/css/{$file}.css"));
+        wp_enqueue_style("soaplite-{$file}", get_template_directory_uri() . "/css/{$file}.css", array(), filemtime(get_stylesheet_directory() . "/css/{$file}.css"));
     }
 
     // JS
-    $js_files = ['blog', 'home', 'reviews', 'search', 'header'];
+    $js_files = ['blog', 'home', 'reviews', 'search', 'header', 'unified-toc'];
     foreach ($js_files as $file) {
         $deps = ($file === 'search') ? array() : array('jquery');
-        wp_enqueue_script("proxyflow-{$file}", get_template_directory_uri() . "/js/{$file}.js", $deps, filemtime(get_template_directory() . "/js/{$file}.js"), true);
+        wp_enqueue_script("soaplite-{$file}", get_template_directory_uri() . "/js/{$file}.js", $deps, filemtime(get_template_directory() . "/js/{$file}.js"), true);
     }
 
     // LOCALIZE SEARCH SCRIPT
-    wp_localize_script('proxyflow-search', 'proxyflowSearch', array(
-        'apiUrl' => rest_url('proxyflow/v1/search'),
+    wp_localize_script('soaplite-search', 'soapliteSearch', array(
+        'apiUrl' => rest_url('soaplite/v1/search'),
         'nonce' => wp_create_nonce('wp_rest')
     ));
 }
-add_action('wp_enqueue_scripts', 'proxyflow_theme_enqueue_assets');
+add_action('wp_enqueue_scripts', 'soaplite_theme_enqueue_assets');
+
+// ===================== DROPDOWN MENU WALKER =====================
+/**
+ * Custom Walker để thêm class has-dropdown và mũi tên cho menu item có submenu
+ */
+class Soaplite_Dropdown_Walker extends Walker_Nav_Menu
+{
+    // Mở thẻ <li>
+    public function start_el(&$output, $item, $depth = 0, $args = null, $id = 0)
+    {
+        $has_children = in_array('menu-item-has-children', $item->classes);
+        $classes      = implode(' ', array_filter($item->classes));
+
+        $output .= '<li class="' . esc_attr($classes) . '">';
+
+        $atts = array(
+            'href'   => $item->url,
+            'target' => !empty($item->target) ? $item->target : '',
+            'rel'    => !empty($item->xfn) ? $item->xfn : '',
+            'title'  => !empty($item->attr_title) ? $item->attr_title : '',
+        );
+        $atts_str = '';
+        foreach ($atts as $attr => $val) {
+            if (!empty($val)) $atts_str .= ' ' . $attr . '="' . esc_attr($val) . '"';
+        }
+
+        $output .= '<a' . $atts_str . '>';
+        $output .= esc_html($item->title);
+        // Thêm icon mũi tên nếu có submenu
+        if ($has_children && $depth === 0) {
+            $output .= ' <i class="fa-solid fa-angle-down dropdown-arrow"></i>';
+        }
+        $output .= '</a>';
+    }
+
+    // Mở thẻ <ul> submenu
+    public function start_lvl(&$output, $depth = 0, $args = null)
+    {
+        $output .= '<ul class="sub-menu">';
+    }
+
+    // Đóng thẻ <ul> submenu
+    public function end_lvl(&$output, $depth = 0, $args = null)
+    {
+        $output .= '</ul>';
+    }
+
+    // Đóng thẻ <li>
+    public function end_el(&$output, $item, $depth = 0, $args = null)
+    {
+        $output .= '</li>';
+    }
+}
+// ===================== END DROPDOWN MENU WALKER =====================
 
 // ===================== TỰ ĐỘNG TẠO 2 CATEGORIES =====================
 // function setup_default_categories()
@@ -62,7 +122,8 @@ function is_provider_review($post_id = null)
         $post_id = $post->ID;
     }
 
-    return has_category('provider-review', $post_id);
+    // Check both old 'provider-review' and new 'providers' category
+    return has_category('provider-review', $post_id) || has_category('providers', $post_id);
 }
 
 /**
@@ -116,7 +177,7 @@ function category_indicator_callback($post)
 
         .category-indicator-box.new-post {
             background: #e7f3ff;
-            border: 2px solid #0073aa;
+            border: 2px solid #188ffe;
         }
 
         .indicator-title {
@@ -259,471 +320,470 @@ function pricing_shortcode($atts)
     $plan_count = count($pricing_plans);
     $use_slider = $plan_count > 3;
 
+    // ✅ CHECK: Nếu post title chứa "9Proxy" → dùng dofollow, không thì nofollow
+    $post_title = get_the_title($post->ID);
+    $is_9proxy = (stripos($post_title, '9proxy') !== false);
+    $rel_attribute = $is_9proxy ? 'dofollow' : 'nofollow';
+
     ob_start();
 ?>
-    <section id="pricing" class="oxyl-pricing oxyl-card" style="padding: 0; background: transparent; box-shadow: none;">
-        <?php if ($use_slider): ?>
-            <!-- Desktop Slider Controls -->
-            <div class="slider-controls desktop-only">
-                <button class="slider-btn prev-btn" aria-label="Previous">
-                    <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <button class="slider-btn next-btn" aria-label="Next">
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
+    <div style="width: 100%; max-width: 100%; overflow: hidden;">
+        <section id="pricing" class="oxyl-pricing oxyl-card" style="padding: 0; background: transparent; box-shadow: none;">
+            <?php if ($use_slider): ?>
+                <!-- Desktop Slider Controls -->
+                <div class="slider-controls desktop-only">
+                    <button class="slider-btn prev-btn" aria-label="Previous">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="slider-btn next-btn" aria-label="Next">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            <?php endif; ?>
+
+            <div class="<?php echo $use_slider ? 'oxyl-pricing-slider' : 'oxyl-pricing-grid'; ?>">
+                <div class="pricing-track">
+                    <?php foreach ($pricing_plans as $index => $plan):
+                        $plan_class = 'oxyl-plan';
+                        if (isset($plan['is_recommended']) && $plan['is_recommended']) {
+                            $plan_class .= ' oxyl-plan-professional';
+                        } elseif ($index === 0) {
+                            $plan_class .= ' oxyl-plan-starter';
+                        } else {
+                            $plan_class .= ' oxyl-plan-enterprise';
+                        }
+
+                        $get_started_url = isset($plan['get_started_url']) && !empty($plan['get_started_url'])
+                            ? $plan['get_started_url']
+                            : '#';
+                    ?>
+                        <article class="<?php echo $plan_class; ?>">
+                            <?php if (isset($plan['is_recommended']) && $plan['is_recommended']): ?>
+                                <div class="oxyl-plan-badge">Recommended</div>
+                            <?php endif; ?>
+
+                            <h4 class="oxyl-plan-name"><?php echo esc_html($plan['title']); ?></h4>
+                            <div class="oxyl-plan-price">
+                                <span class="oxyl-price-amount">
+                                    <?php
+                                    $price_value = $plan['price'];
+
+                                    if (preg_match('/^([\d,.]+)\s*\/\s*(.+)$/i', $price_value, $matches)) {
+                                        $number = trim($matches[1]);
+                                        $unit = trim($matches[2]);
+                                        echo esc_html($number) . '$ / ' . esc_html($unit);
+                                    } else {
+                                        echo esc_html($price_value) . '$';
+                                    }
+                                    ?>
+                                </span>
+                            </div>
+                            <p class="oxyl-plan-min"><?php echo esc_html($plan['min']); ?></p>
+
+                            <ul class="oxyl-plan-feat">
+                                <?php foreach ($plan['features'] as $feature): ?>
+                                    <li><i class="fa-regular fa-circle-check"></i> <?php echo esc_html($feature); ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+
+                            <a class="oxyl-btn <?php echo (isset($plan['is_recommended']) && $plan['is_recommended']) ? 'oxyl-btn-primary' : 'oxyl-btn-outline'; ?>"
+                                href="<?php echo esc_url($get_started_url); ?>"
+                                target="_blank"
+                                rel="<?php echo esc_attr($rel_attribute); ?>">
+                                Get Started
+                            </a>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
             </div>
-        <?php endif; ?>
 
-        <div class="<?php echo $use_slider ? 'oxyl-pricing-slider' : 'oxyl-pricing-grid'; ?>">
-            <div class="pricing-track">
-                <?php foreach ($pricing_plans as $index => $plan):
-                    $plan_class = 'oxyl-plan';
-                    if (isset($plan['is_recommended']) && $plan['is_recommended']) {
-                        $plan_class .= ' oxyl-plan-professional';
-                    } elseif ($index === 0) {
-                        $plan_class .= ' oxyl-plan-starter';
-                    } else {
-                        $plan_class .= ' oxyl-plan-enterprise';
-                    }
+            <?php if ($use_slider): ?>
+                <div class="slider-dots desktop-only">
+                    <?php
+                    $total_slides = ceil($plan_count / 3);
+                    for ($i = 0; $i < $total_slides; $i++):
+                    ?>
+                        <button class="slider-dot <?php echo $i === 0 ? 'active' : ''; ?>" data-slide="<?php echo $i; ?>"></button>
+                    <?php endfor; ?>
+                </div>
+            <?php endif; ?>
+        </section>
 
-                    $get_started_url = isset($plan['get_started_url']) && !empty($plan['get_started_url'])
-                        ? $plan['get_started_url']
-                        : '#';
-                ?>
-                    <article class="<?php echo $plan_class; ?>">
-                        <?php if (isset($plan['is_recommended']) && $plan['is_recommended']): ?>
-                            <div class="oxyl-plan-badge">Recommended</div>
-                        <?php endif; ?>
-
-                        <h4 class="oxyl-plan-name"><?php echo esc_html($plan['title']); ?></h4>
-                        <div class="oxyl-plan-price">
-                            <span class="oxyl-price-amount">
-                                <?php
-                                $price_value = $plan['price'];
-
-                                // Tách số và đơn vị (60.34 / GB hoặc 60 / IP)
-                                if (preg_match('/^([\d,.]+)\s*\/\s*(.+)$/i', $price_value, $matches)) {
-                                    $number = trim($matches[1]); // Số tiền
-                                    $unit = trim($matches[2]); // Đơn vị
-                                    echo esc_html($number) . '$ / ' . esc_html($unit);
-                                } else {
-                                    // Nếu không có format x / y, thêm $ vào cuối
-                                    echo esc_html($price_value) . '$';
-                                }
-                                ?>
-                            </span>
-                        </div>
-                        <p class="oxyl-plan-min"><?php echo esc_html($plan['min']); ?></p>
-
-                        <ul class="oxyl-plan-feat">
-                            <?php foreach ($plan['features'] as $feature): ?>
-                                <li><i class="fa-regular fa-circle-check"></i> <?php echo esc_html($feature); ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-
-                        <a class="oxyl-btn <?php echo (isset($plan['is_recommended']) && $plan['is_recommended']) ? 'oxyl-btn-primary' : 'oxyl-btn-outline'; ?>"
-                            href="<?php echo esc_url($get_started_url); ?>"
-                            target="_blank"
-                            rel="nofollow">
-                            Get Started
-                        </a>
-                    </article>
-                <?php endforeach; ?>
-            </div>
-        </div>
-
-        <?php if ($use_slider): ?>
-            <!-- Desktop Slider Dots -->
-            <div class="slider-dots desktop-only">
-                <?php
-                $total_slides = ceil($plan_count / 3);
-                for ($i = 0; $i < $total_slides; $i++):
-                ?>
-                    <button class="slider-dot <?php echo $i === 0 ? 'active' : ''; ?>" data-slide="<?php echo $i; ?>"></button>
-                <?php endfor; ?>
-            </div>
-        <?php endif; ?>
-    </section>
-
-    <style>
-        /* ============================================
-           GRID MODE (≤3 plans) - Desktop 
-           ============================================ */
-        .oxyl-pricing-grid {
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: stretch;
-            min-height: 520px;
-        }
-
-        .oxyl-pricing-grid .pricing-track {
-            display: flex;
-            gap: 24px;
-            justify-content: center;
-            align-items: stretch;
-            width: 100%;
-            max-width: 1200px;
-            /* Giới hạn độ rộng tối đa */
-        }
-
-        .oxyl-pricing-grid .oxyl-plan {
-            flex: 1 1 0;
-            min-width: 280px;
-            max-width: 380px;
-        }
-
-        /* ============================================
-           SLIDER MODE (>3 plans) - Desktop
-           ============================================ */
-        .oxyl-pricing {
-            position: relative;
-        }
-
-        .oxyl-pricing-slider {
-            width: 100%;
-            position: relative;
-            height: 520px;
-            display: flex;
-            align-items: center;
-        }
-
-        .oxyl-pricing-slider .pricing-track {
-            display: flex;
-            gap: 24px;
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .oxyl-pricing-slider .oxyl-plan {
-            flex: 0 0 calc(33.333% - 16px);
-            min-width: 0;
-        }
-
-        /* Desktop Slider Controls */
-        .slider-controls {
-            position: absolute;
-            top: 50%;
-            left: 0;
-            right: 0;
-            transform: translateY(-50%);
-            display: flex;
-            justify-content: space-between;
-            pointer-events: none;
-            z-index: 10;
-            padding: 0 10px;
-        }
-
-        .slider-btn {
-            pointer-events: all;
-            background: white;
-            border: 2px solid #e0e0e0;
-            border-radius: 50%;
-            width: 48px;
-            height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .slider-btn:hover {
-            background: #2271b1;
-            border-color: #2271b1;
-            color: white;
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(34, 113, 177, 0.3);
-        }
-
-        .slider-btn:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        .slider-btn i {
-            font-size: 18px;
-        }
-
-        /* Desktop Slider Dots */
-        .slider-dots {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 30px;
-        }
-
-        .slider-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #e0e0e0;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            padding: 0;
-        }
-
-        .slider-dot:hover {
-            background: #2271b1;
-            transform: scale(1.2);
-        }
-
-        .slider-dot.active {
-            background: #2271b1;
-            width: 32px;
-            border-radius: 6px;
-        }
-
-        /* ============================================
-           MOBILE/TABLET: Luôn scroll ngang
-           ============================================ */
-        @media (max-width: 1024px) {
-            .desktop-only {
-                display: none !important;
-            }
-
-            /* Grid mode mobile */
+        <style>
             .oxyl-pricing-grid {
-                overflow-x: auto;
-                overflow-y: hidden;
-                -webkit-overflow-scrolling: touch;
-                scroll-snap-type: x mandatory;
-                scroll-behavior: smooth;
-                padding: 0 20px;
-                height: 670px;
+                width: 100%;
                 display: flex;
-                align-items: center;
-                justify-content: flex-start;
+                justify-content: center;
+                align-items: stretch;
+                min-height: 520px;
             }
 
             .oxyl-pricing-grid .pricing-track {
-                gap: 20px;
-                justify-content: flex-start;
+                display: flex;
+                gap: 24px;
+                justify-content: center;
+                align-items: stretch;
+                width: 100%;
+                max-width: 1200px;
             }
 
             .oxyl-pricing-grid .oxyl-plan {
-                flex: 0 0 85%;
-                scroll-snap-align: center;
-                max-width: 400px;
+                flex: 1 1 0;
                 min-width: 280px;
+                max-width: 380px;
             }
 
-            /* Slider mode mobile */
+            .oxyl-pricing {
+                position: relative;
+            }
+
             .oxyl-pricing-slider {
-                overflow-x: auto;
-                overflow-y: hidden;
-                -webkit-overflow-scrolling: touch;
-                scroll-snap-type: x mandatory;
-                scroll-behavior: smooth;
-                padding: 0 20px;
-                height: 670px;
+                width: 100%;
+                position: relative;
+                height: 520px;
                 display: flex;
                 align-items: center;
+                overflow: hidden;
+                /* prevent bleeding outside content column */
             }
 
             .oxyl-pricing-slider .pricing-track {
-                transform: translateX(0) !important;
-                transition: none;
-                gap: 20px;
+                display: flex;
+                gap: 24px;
+                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                width: 100%;
             }
 
             .oxyl-pricing-slider .oxyl-plan {
-                flex: 0 0 85%;
-                scroll-snap-align: center;
-                max-width: 400px;
+                flex: 0 0 calc(33.333% - 16px);
+                min-width: 0;
+                box-sizing: border-box;
             }
 
-            /* Hide scrollbar but keep functionality */
-            .oxyl-pricing-grid::-webkit-scrollbar,
-            .oxyl-pricing-slider::-webkit-scrollbar {
-                display: none;
+            .slider-controls {
+                position: absolute;
+                top: 50%;
+                left: 0;
+                right: 0;
+                transform: translateY(-50%);
+                display: flex;
+                justify-content: space-between;
+                pointer-events: none;
+                z-index: 10;
+                padding: 0 10px;
             }
 
-            .oxyl-pricing-grid,
-            .oxyl-pricing-slider {
-                -ms-overflow-style: none;
-                scrollbar-width: none;
+            .slider-btn {
+                pointer-events: all;
+                background: white;
+                border: 2px solid #e0e0e0;
+                border-radius: 50%;
+                width: 48px;
+                height: 48px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             }
 
-            /* Compact design on mobile */
-            .oxyl-plan {
-                padding: 20px 16px !important;
+            .slider-btn:hover {
+                background: #2271b1;
+                border-color: #2271b1;
+                color: white;
+                transform: scale(1.1);
+                box-shadow: 0 4px 12px rgba(34, 113, 177, 0.3);
             }
 
-            .oxyl-plan-name {
-                font-size: 18px !important;
+            .slider-btn:disabled {
+                opacity: 0.3;
+                cursor: not-allowed;
+                pointer-events: none;
             }
 
-            .oxyl-plan-price {
-                margin: 12px 0 !important;
+            .slider-btn i {
+                font-size: 18px;
             }
 
-            .oxyl-price-amount {
-                font-size: 28px !important;
+            .slider-dots {
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+                margin-top: 30px;
             }
 
-            .oxyl-plan-min {
-                font-size: 13px !important;
-                margin-bottom: 15px !important;
+            .slider-dot {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: #e0e0e0;
+                border: none;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                padding: 0;
             }
 
-            .oxyl-plan-feat {
-                margin: 15px 0 !important;
+            .slider-dot:hover {
+                background: #2271b1;
+                transform: scale(1.2);
             }
 
-            .oxyl-plan-feat li {
-                font-size: 13px !important;
-                padding: 6px 0 !important;
-                line-height: 1.4 !important;
+            .slider-dot.active {
+                background: #2271b1;
+                width: 32px;
+                border-radius: 6px;
             }
 
-            .oxyl-btn {
-                padding: 12px 20px !important;
-                font-size: 14px !important;
+            @media (max-width: 1024px) {
+                .desktop-only {
+                    display: none !important;
+                }
+
+                .oxyl-pricing-grid {
+                    overflow-x: auto;
+                    overflow-y: hidden;
+                    -webkit-overflow-scrolling: touch;
+                    scroll-snap-type: x mandatory;
+                    scroll-behavior: smooth;
+                    padding: 0 20px;
+                    height: 670px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-start;
+                }
+
+                .oxyl-pricing-grid .pricing-track {
+                    gap: 20px;
+                    justify-content: flex-start;
+                }
+
+                .oxyl-pricing-grid .oxyl-plan {
+                    flex: 0 0 85%;
+                    scroll-snap-align: center;
+                    max-width: 400px;
+                    min-width: 280px;
+                }
+
+                .oxyl-pricing-slider {
+                    overflow-x: auto;
+                    overflow-y: hidden;
+                    -webkit-overflow-scrolling: touch;
+                    scroll-snap-type: x mandatory;
+                    scroll-behavior: smooth;
+                    padding: 0 20px;
+                    height: 670px;
+                    display: flex;
+                    align-items: center;
+                }
+
+                .oxyl-pricing-slider .pricing-track {
+                    transform: translateX(0) !important;
+                    transition: none;
+                    gap: 20px;
+                }
+
+                .oxyl-pricing-slider .oxyl-plan {
+                    flex: 0 0 85%;
+                    scroll-snap-align: center;
+                    max-width: 400px;
+                }
+
+                .oxyl-pricing-grid::-webkit-scrollbar,
+                .oxyl-pricing-slider::-webkit-scrollbar {
+                    display: none;
+                }
+
+                .oxyl-pricing-grid,
+                .oxyl-pricing-slider {
+                    -ms-overflow-style: none;
+                    scrollbar-width: none;
+                }
+
+                .oxyl-plan {
+                    padding: 20px 16px !important;
+                }
+
+                .oxyl-plan-name {
+                    font-size: 18px !important;
+                }
+
+                .oxyl-plan-price {
+                    margin: 12px 0 !important;
+                }
+
+                .oxyl-price-amount {
+                    font-size: 28px !important;
+                }
+
+                .oxyl-plan-min {
+                    font-size: 13px !important;
+                    margin-bottom: 15px !important;
+                }
+
+                .oxyl-plan-feat {
+                    margin: 15px 0 !important;
+                }
+
+                .oxyl-plan-feat li {
+                    font-size: 13px !important;
+                    padding: 6px 0 !important;
+                    line-height: 1.4 !important;
+                }
+
+                .oxyl-btn {
+                    padding: 12px 20px !important;
+                    font-size: 14px !important;
+                }
+
+                .oxyl-plan-badge {
+                    font-size: 10px !important;
+                    padding: 4px 10px !important;
+                }
             }
 
-            .oxyl-plan-badge {
-                font-size: 10px !important;
-                padding: 4px 10px !important;
+            @media (max-width: 430px) {
+
+                .oxyl-pricing-grid,
+                .oxyl-pricing-slider {
+                    padding: 0 15px;
+                    height: 645px;
+                }
+
+                .oxyl-pricing-grid .oxyl-plan,
+                .oxyl-pricing-slider .oxyl-plan {
+                    flex: 0 0 90%;
+                    max-width: 300px;
+                }
+
+                .oxyl-plan {
+                    padding: 16px 12px !important;
+                }
+
+                .oxyl-plan-name {
+                    font-size: 16px !important;
+                }
+
+                .oxyl-price-amount {
+                    font-size: 24px !important;
+                }
+
+                .oxyl-plan-feat li {
+                    font-size: 12px !important;
+                }
             }
-        }
+        </style>
 
-        /* Extra small phones */
-        @media (max-width: 430px) {
+        <?php if ($use_slider): ?>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const slider = document.querySelector('.oxyl-pricing-slider');
+                    if (!slider) return;
 
-            .oxyl-pricing-grid,
-            .oxyl-pricing-slider {
-                padding: 0 15px;
-                height: 645px;
-            }
+                    const track = slider.querySelector('.pricing-track');
+                    const plans = slider.querySelectorAll('.oxyl-plan');
+                    const prevBtn = document.querySelector('.prev-btn');
+                    const nextBtn = document.querySelector('.next-btn');
+                    const dots = document.querySelectorAll('.slider-dot');
+                    const sliderControls = document.querySelector('.slider-controls');
+                    const sliderDots = document.querySelector('.slider-dots');
 
-            .oxyl-pricing-grid .oxyl-plan,
-            .oxyl-pricing-slider .oxyl-plan {
-                flex: 0 0 90%;
-                max-width: 300px;
-            }
+                    let currentSlide = 0;
+                    const slidesPerView = 3;
+                    const totalSlides = Math.ceil(plans.length / slidesPerView);
+                    let isDesktop = window.innerWidth > 1024;
 
-            .oxyl-plan {
-                padding: 16px 12px !important;
-            }
+                    function updateSlider() {
+                        if (!isDesktop) return;
 
-            .oxyl-plan-name {
-                font-size: 16px !important;
-            }
+                        const slideWidth = 100 / slidesPerView;
+                        const offset = currentSlide * slideWidth * slidesPerView;
+                        track.style.transform = `translateX(-${offset}%)`;
 
-            .oxyl-price-amount {
-                font-size: 24px !important;
-            }
+                        dots.forEach((dot, index) => {
+                            dot.classList.toggle('active', index === currentSlide);
+                        });
 
-            .oxyl-plan-feat li {
-                font-size: 12px !important;
-            }
-        }
-    </style>
+                        if (prevBtn && nextBtn) {
+                            prevBtn.disabled = currentSlide === 0;
+                            nextBtn.disabled = currentSlide >= totalSlides - 1;
+                        }
+                    }
 
-    <?php if ($use_slider): ?>
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const slider = document.querySelector('.oxyl-pricing-slider');
-                if (!slider) return;
+                    function switchMode() {
+                        const wasDesktop = isDesktop;
+                        isDesktop = window.innerWidth > 1024;
 
-                const track = slider.querySelector('.pricing-track');
-                const plans = slider.querySelectorAll('.oxyl-plan');
-                const prevBtn = document.querySelector('.prev-btn');
-                const nextBtn = document.querySelector('.next-btn');
-                const dots = document.querySelectorAll('.slider-dot');
-                const sliderControls = document.querySelector('.slider-controls');
-                const sliderDots = document.querySelector('.slider-dots');
+                        if (wasDesktop !== isDesktop) {
+                            if (isDesktop) {
+                                if (sliderControls) sliderControls.style.display = 'flex';
+                                if (sliderDots) sliderDots.style.display = 'flex';
+                                slider.style.overflowX = 'hidden';
+                                slider.scrollLeft = 0;
+                                currentSlide = 0;
+                                updateSlider();
+                            } else {
+                                if (sliderControls) sliderControls.style.display = 'none';
+                                if (sliderDots) sliderDots.style.display = 'none';
+                                slider.style.overflowX = 'auto';
+                                track.style.transform = 'translateX(0)';
+                            }
+                        }
+                    }
 
-                let currentSlide = 0;
-                const slidesPerView = 3;
-                const totalSlides = Math.ceil(plans.length / slidesPerView);
-                let isDesktop = window.innerWidth > 1024;
+                    if (prevBtn) {
+                        prevBtn.addEventListener('click', function() {
+                            if (currentSlide > 0) {
+                                currentSlide--;
+                                updateSlider();
+                            }
+                        });
+                    }
 
-                function updateSlider() {
-                    if (!isDesktop) return; // Don't update if in scroll mode
+                    if (nextBtn) {
+                        nextBtn.addEventListener('click', function() {
+                            if (currentSlide < totalSlides - 1) {
+                                currentSlide++;
+                                updateSlider();
+                            }
+                        });
+                    }
 
-                    const slideWidth = 100 / slidesPerView;
-                    const offset = currentSlide * slideWidth * slidesPerView;
-                    track.style.transform = `translateX(-${offset}%)`;
-
-                    // Update dots
                     dots.forEach((dot, index) => {
-                        dot.classList.toggle('active', index === currentSlide);
+                        dot.addEventListener('click', function() {
+                            currentSlide = index;
+                            updateSlider();
+                        });
                     });
 
-                    // Update buttons
-                    if (prevBtn && nextBtn) {
-                        prevBtn.disabled = currentSlide === 0;
-                        nextBtn.disabled = currentSlide >= totalSlides - 1;
-                    }
-                }
+                    let resizeTimer;
+                    window.addEventListener('resize', function() {
+                        clearTimeout(resizeTimer);
+                        resizeTimer = setTimeout(switchMode, 100);
+                    });
 
-                function switchMode() {
-                    const wasDesktop = isDesktop;
-                    isDesktop = window.innerWidth > 1024;
-
-                    if (wasDesktop !== isDesktop) {
-                        if (isDesktop) {
-                            // Switch to SLIDER mode
-                            if (sliderControls) sliderControls.style.display = 'flex';
-                            if (sliderDots) sliderDots.style.display = 'flex';
-                            slider.style.overflowX = 'hidden';
-                            slider.scrollLeft = 0; // Reset scroll position
-                            currentSlide = 0;
-                            updateSlider();
+                    switchMode();
+                });
+            </script>
+        <?php endif; ?>
+        <?php if ($is_9proxy): ?>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Chỉ chạy cho bài 9Proxy - loại bỏ noopener
+                    const pricingLinks = document.querySelectorAll('.oxyl-pricing .oxyl-btn');
+                    pricingLinks.forEach(link => {
+                        const currentRel = link.getAttribute('rel') || '';
+                        const newRel = currentRel.replace(/noopener/gi, '').trim();
+                        if (newRel) {
+                            link.setAttribute('rel', newRel);
                         } else {
-                            // Switch to SCROLL mode
-                            if (sliderControls) sliderControls.style.display = 'none';
-                            if (sliderDots) sliderDots.style.display = 'none';
-                            slider.style.overflowX = 'auto';
-                            track.style.transform = 'translateX(0)'; // Reset transform
+                            link.removeAttribute('rel');
                         }
-                    }
-                }
-
-                // Previous slide
-                if (prevBtn) {
-                    prevBtn.addEventListener('click', function() {
-                        if (currentSlide > 0) {
-                            currentSlide--;
-                            updateSlider();
-                        }
-                    });
-                }
-
-                // Next slide
-                if (nextBtn) {
-                    nextBtn.addEventListener('click', function() {
-                        if (currentSlide < totalSlides - 1) {
-                            currentSlide++;
-                            updateSlider();
-                        }
-                    });
-                }
-
-                // Dot navigation
-                dots.forEach((dot, index) => {
-                    dot.addEventListener('click', function() {
-                        currentSlide = index;
-                        updateSlider();
                     });
                 });
-
-                // Handle window resize with debounce
-                let resizeTimer;
-                window.addEventListener('resize', function() {
-                    clearTimeout(resizeTimer);
-                    resizeTimer = setTimeout(switchMode, 100);
-                });
-
-                // Initialize
-                switchMode();
-            });
-        </script>
-    <?php endif; ?>
+            </script>
+        <?php endif; ?>
+    </div><!-- end pricing overflow wrapper -->
 <?php
     return ob_get_clean();
 }
@@ -811,13 +871,13 @@ add_shortcode('faq', 'faq_shortcode');
 
 // ===================== CUSTOM SEARCH API ENDPOINT =====================
 // Priority: Register early to ensure endpoint is available
-add_action('rest_api_init', 'proxyflow_register_search_endpoint', 10);
+add_action('rest_api_init', 'soaplite_register_search_endpoint', 10);
 
-function proxyflow_register_search_endpoint()
+function soaplite_register_search_endpoint()
 {
-    register_rest_route('proxyflow/v1', '/search', array(
+    register_rest_route('soaplite/v1', '/search', array(
         'methods' => 'GET',
-        'callback' => 'proxyflow_search_handler',
+        'callback' => 'soaplite_search_handler',
         'permission_callback' => '__return_true',
         'args' => array(
             'query' => array(
@@ -829,12 +889,12 @@ function proxyflow_register_search_endpoint()
     ));
 }
 
-function proxyflow_search_handler($request)
+function soaplite_search_handler($request)
 {
     $query = $request->get_param('query');
 
     // Log for debugging
-    error_log('ProxyFlow Search Query: ' . $query);
+    error_log('soaplite Search Query: ' . $query);
 
     if (empty($query) || strlen($query) < 3) {
         return new WP_REST_Response(array(
@@ -929,7 +989,7 @@ function proxyflow_search_handler($request)
                 'summary' => isset($banner_data['summary']) ? $banner_data['summary'] : '',
                 'rating' => isset($banner_data['rating']) ? floatval($banner_data['rating']) : 0,
                 'price' => $price,
-                'category' => proxyflow_get_provider_category(get_the_ID())
+                'category' => soaplite_get_provider_category(get_the_ID())
             );
         }
         wp_reset_postdata();
@@ -963,7 +1023,7 @@ function proxyflow_search_handler($request)
         wp_reset_postdata();
     }
 
-    error_log('ProxyFlow Search Results - Providers: ' . count($providers) . ', Blogs: ' . count($blogs));
+    error_log('soaplite Search Results - Providers: ' . count($providers) . ', Blogs: ' . count($blogs));
 
     return new WP_REST_Response(array(
         'providers' => $providers,
@@ -973,40 +1033,30 @@ function proxyflow_search_handler($request)
 }
 
 // ===================== HELPER FUNCTION - GET PROVIDER CATEGORY =====================
-function proxyflow_get_provider_category($post_id)
+function soaplite_get_provider_category($post_id)
 {
-    $categories = get_the_category($post_id);
+    // Now reads from tags instead of sub-categories
+    $tags = wp_get_post_tags($post_id);
 
-    if (empty($categories)) {
+    if (empty($tags)) {
         return '';
     }
 
-    foreach ($categories as $cat) {
-        $slug = $cat->slug;
+    // Map tag slug to display name
+    $tag_map = array(
+        'premium'   => 'Premium',
+        'mid-range' => 'Mid-Range',
+        'budget'    => 'Budget',
+    );
 
-        // Map category slug to display name
-        if ($slug === 'premium') return 'Premium';
-        if ($slug === 'mid-range') return 'Mid-Range';
-        if ($slug === 'budget') return 'Budget';
-    }
-
-    return ''; // No matching category found
-}
-
-// ===================== DEBUG: Show available REST routes =====================
-// Temporary - Remove after testing
-add_action('admin_notices', 'proxyflow_show_rest_route_debug');
-
-function proxyflow_show_rest_route_debug()
-{
-    if (current_user_can('manage_options')) {
-        $routes = rest_get_server()->get_routes();
-        if (isset($routes['/proxyflow/v1/search'])) {
-            echo '<div class="notice notice-success"><p>✅ ProxyFlow Search API is registered!</p></div>';
-        } else {
-            echo '<div class="notice notice-error"><p>❌ ProxyFlow Search API NOT found! Try flushing permalinks.</p></div>';
+    foreach ($tags as $tag) {
+        if (isset($tag_map[$tag->slug])) {
+            return $tag_map[$tag->slug];
         }
     }
+
+    // Return first tag name as fallback
+    return $tags[0]->name;
 }
 
 // ===================== INCLUDE HERO SECTION CPT =====================
@@ -1025,28 +1075,28 @@ require_once get_template_directory() . '/inc/testimonial-section.php';
 
 
 // ===================== FORCE FLUSH REWRITE RULES (Temporary) =====================
-add_action('init', 'proxyflow_force_flush_once', 999);
-function proxyflow_force_flush_once()
+add_action('init', 'soaplite_force_flush_once', 999);
+function soaplite_force_flush_once()
 {
-    $flushed = get_option('proxyflow_permalinks_flushed');
+    $flushed = get_option('soaplite_permalinks_flushed');
     if (!$flushed) {
         flush_rewrite_rules();
-        update_option('proxyflow_permalinks_flushed', true);
-        error_log('✅ ProxyFlow: Permalinks flushed!');
+        update_option('soaplite_permalinks_flushed', true);
+        error_log('✅ soaplite: Permalinks flushed!');
     }
 }
 
 // ===================== DEBUG REST API =====================
-add_action('rest_api_init', 'proxyflow_debug_rest_api', 999);
-function proxyflow_debug_rest_api()
+add_action('rest_api_init', 'soaplite_debug_rest_api', 999);
+function soaplite_debug_rest_api()
 {
     error_log('🔍 REST API Init - Checking routes...');
 
     $routes = rest_get_server()->get_routes();
-    if (isset($routes['/proxyflow/v1/search'])) {
-        error_log('✅ /proxyflow/v1/search route EXISTS');
+    if (isset($routes['/soaplite/v1/search'])) {
+        error_log('✅ /soaplite/v1/search route EXISTS');
     } else {
-        error_log('❌ /proxyflow/v1/search route NOT FOUND!');
+        error_log('❌ /soaplite/v1/search route NOT FOUND!');
         error_log('Available routes: ' . print_r(array_keys($routes), true));
     }
 }
@@ -1517,7 +1567,7 @@ function get_post_views($post_id)
 require_once get_template_directory() . '/inc/faq-section.php';
 
 // ===================== REGISTER MENUS =====================
-function proxyflow_register_menus()
+function soaplite_register_menus()
 {
     register_nav_menus(array(
         'primary-menu' => 'Primary Menu (Header)',
@@ -1527,7 +1577,7 @@ function proxyflow_register_menus()
         // Thêm các menu khác nếu cần
     ));
 }
-add_action('after_setup_theme', 'proxyflow_register_menus');
+add_action('after_setup_theme', 'soaplite_register_menus');
 
 // Thêm onclick vào menu links
 function add_onclick_to_mobile_menu($atts, $item, $args)
@@ -1566,3 +1616,546 @@ add_action('wp_head', 'add_custom_canonical', 1);
 
 // ===================== INCLUDE CPT ABOUT SECTION =====================
 require_once get_template_directory() . '/inc/about-section.php';
+
+function force_render_blocks_in_classic($content)
+{
+    // If content has blocks, parse and convert to HTML
+    if (has_blocks($content)) {
+        return do_blocks($content);
+    }
+    return $content;
+}
+add_filter('the_editor_content', 'force_render_blocks_in_classic', 10, 1);
+
+// ============ FIX FOR SPECIFIC POST IDS ============
+// If only certain posts have issues, target them specifically
+
+function fix_specific_blank_posts($content, $post_id)
+{
+    // List of post IDs with blank editor issue
+    $problem_posts = array(442, 431, 418); // Add your post IDs here
+
+    if (in_array($post_id, $problem_posts)) {
+        // Force parse blocks to HTML
+        if (has_blocks($content)) {
+            return do_blocks($content);
+        }
+    }
+
+    return $content;
+}
+add_filter('edit_post_content', 'fix_specific_blank_posts', 10, 2);
+
+// REMOVED: custom_category_rewrite_rules (provider-review sub-cat rewrites)
+
+// REMOVED: custom_category_link (provider-review URL filter)
+
+// ===================== CATEGORY LINK FILTER FOR CLEAN URLs =====================
+// Maps all non-proxies categories to /{slug}/ clean URL format
+function soaplite_clean_category_link($url, $category)
+{
+    if (!is_object($category) || !isset($category->slug)) {
+        return $url;
+    }
+
+    // Skip proxies tree - handled separately
+    $proxies_cat = get_category_by_slug('proxies');
+    if ($proxies_cat) {
+        if ($category->slug === 'proxies' || cat_is_ancestor_of($proxies_cat->term_id, $category->term_id)) {
+            return $url;
+        }
+    }
+
+    // All other categories (providers, guides, blog cats, etc.) → /{slug}/
+    return home_url('/') . $category->slug . '/';
+}
+add_filter('category_link', 'soaplite_clean_category_link', 10, 2);
+
+remove_filter('the_content', 'wp_make_content_images_responsive');
+
+add_filter('wp_targeted_link_rel', function ($rel, $link) {
+    // Nếu link có rel = dofollow thì giữ nguyên, không cho WP tự chèn noopener
+    if (strpos($rel, 'dofollow') !== false) {
+        return 'dofollow';
+    }
+
+    return $rel;
+}, 10, 2);
+
+add_filter('the_content', function ($content) {
+
+    // Tìm tất cả <a ...>
+    libxml_use_internal_errors(true);
+    $dom = new DOMDocument();
+    $dom->loadHTML('<?xml encoding="utf-8" ?>' . $content);
+
+    $links = $dom->getElementsByTagName('a');
+
+    foreach ($links as $link) {
+        if (!$link->hasAttribute('rel')) {
+            continue;
+        }
+
+        $rel = $link->getAttribute('rel');
+
+        // Nếu là dofollow thì remove noopener
+        if (strpos($rel, 'dofollow') !== false) {
+            $new_rel = trim(str_replace('noopener', '', $rel));
+            $new_rel = preg_replace('/\s+/', ' ', $new_rel);
+
+            $link->setAttribute('rel', $new_rel);
+        }
+    }
+
+    $html = $dom->saveHTML();
+    $body = preg_replace('~<(?:!DOCTYPE|/?(?:html|body))[^>]*>\s*~i', '', $html);
+
+    return $body;
+}, 9999);
+
+
+
+
+// ===================== FIX RANK MATH SITEMAP URL CHO BLOG CATEGORIES =====================
+// Rank Math dùng term_link riêng cho sitemap, cần override thêm
+add_filter('rank_math/sitemap/term_url', function ($url, $term) {
+    if ($term->taxonomy !== 'category') {
+        return $url;
+    }
+
+    $provider_review_cat = get_category_by_slug('provider-review');
+    $proxies_cat         = get_category_by_slug('proxies');
+
+    // Provider review tree → giữ nguyên
+    if ($provider_review_cat) {
+        if ($term->slug === 'provider-review' || cat_is_ancestor_of($provider_review_cat->term_id, $term->term_id)) {
+            return $url;
+        }
+    }
+
+    // Providers category → let WordPress generate canonical URL
+    if ($term->slug === 'providers') {
+        return $url;
+    }
+
+    // Proxies tree → giữ nguyên
+    if ($proxies_cat) {
+        if ($term->slug === 'proxies' || cat_is_ancestor_of($proxies_cat->term_id, $term->term_id)) {
+            return $url;
+        }
+    }
+
+    // All other categories → /[slug]/ (providers, guides, blog cats)
+    return home_url('/') . $term->slug . '/';
+}, 10, 2);
+
+// ===================== BLOG CATEGORY REWRITE RULES =====================
+// Logic mới: mỗi category blog là một hubpage riêng, route qua WordPress native category system.
+// category.php sẽ được load tự động cho mọi category blog.
+// soaplite_clean_category_link() đã map category → /{slug}/ nên URL sẽ clean.
+//
+// Chỉ cần tạo rewrite rules cho single post URL: /[cat-slug]/[post-slug]/
+// Proxies sub-category posts: /[proxies-sub-slug]/[post-slug]/
+
+function soaplite_blog_post_rewrite_rules()
+{
+    // Lấy tất cả blog categories (loại trừ proxies + provider-review + providers tree)
+    $proxies_cat         = get_category_by_slug('proxies');
+    $provider_review_cat = get_category_by_slug('provider-review');
+    $providers_cat_obj   = get_category_by_slug('providers');
+
+    $exclude_cat_ids = array();
+    if ($proxies_cat) {
+        $exclude_cat_ids[] = $proxies_cat->term_id;
+        $children = get_term_children($proxies_cat->term_id, 'category');
+        if (!is_wp_error($children)) $exclude_cat_ids = array_merge($exclude_cat_ids, $children);
+    }
+    if ($provider_review_cat) {
+        $exclude_cat_ids[] = $provider_review_cat->term_id;
+        $children = get_term_children($provider_review_cat->term_id, 'category');
+        if (!is_wp_error($children)) $exclude_cat_ids = array_merge($exclude_cat_ids, $children);
+    }
+    if ($providers_cat_obj) {
+        $exclude_cat_ids[] = $providers_cat_obj->term_id;
+    }
+
+    $blog_cats = get_categories(array(
+        'hide_empty' => false,
+        'exclude'    => $exclude_cat_ids,
+        'fields'     => 'id=>slug',
+    ));
+
+    // Blog single post: /[blog-cat-slug]/[post-slug]/
+    if (!empty($blog_cats) && !is_wp_error($blog_cats)) {
+        $cat_slugs = array_diff(array_values($blog_cats), array('blog', 'proxies', 'reviews', 'about', 'home', 'page'));
+        if (!empty($cat_slugs)) {
+            $blog_pattern = '(' . implode('|', array_map('preg_quote', $cat_slugs)) . ')';
+            add_rewrite_rule(
+                '^' . $blog_pattern . '/([^/]+)/?$',
+                'index.php?name=$matches[2]',
+                'top'
+            );
+        }
+    }
+
+    // Proxies sub-category single post: /[proxies-sub-slug]/[post-slug]/
+    if ($proxies_cat) {
+        $proxies_sub_cats = get_categories(array(
+            'hide_empty' => false,
+            'child_of'   => $proxies_cat->term_id,
+            'fields'     => 'id=>slug',
+        ));
+        if (!empty($proxies_sub_cats) && !is_wp_error($proxies_sub_cats)) {
+            $proxies_slugs   = array_values($proxies_sub_cats);
+            $proxies_pattern = '(' . implode('|', array_map('preg_quote', $proxies_slugs)) . ')';
+            add_rewrite_rule(
+                '^' . $proxies_pattern . '/([^/]+)/?$',
+                'index.php?name=$matches[2]',
+                'top'
+            );
+        }
+    }
+}
+add_action('init', 'soaplite_blog_post_rewrite_rules', 5);
+
+/**
+ * Flush rewrite rules một lần sau khi thay đổi logic
+ */
+function soaplite_flush_blog_rewrite_rules()
+{
+    $flushed = get_option('soaplite_blog_rewrite_flushed_v11');
+    if (!$flushed) {
+        soaplite_blog_post_rewrite_rules();
+        flush_rewrite_rules(false);
+        update_option('soaplite_blog_rewrite_flushed_v11', true);
+    }
+}
+add_action('init', 'soaplite_flush_blog_rewrite_rules', 999);
+
+// ===================== END BLOG CATEGORY REWRITE RULES =====================
+
+add_filter('rank_math/frontend/breadcrumb/items', function ($crumbs, $class) {
+
+    if (is_single()) {
+
+        global $post;
+
+        $categories = get_the_category($post->ID);
+
+        if (!empty($categories)) {
+
+            // 👉 lấy category con
+            $child_cat = null;
+
+            foreach ($categories as $cat) {
+                if ($cat->parent != 0) {
+                    $child_cat = $cat;
+                    break;
+                }
+            }
+
+            if (!$child_cat) {
+                $child_cat = end($categories);
+            }
+
+            return [
+                $crumbs[0], // Home
+                [$child_cat->name, get_category_link($child_cat->term_id)],
+                [get_the_title($post->ID), get_permalink($post->ID)]
+            ];
+        }
+    }
+
+    return $crumbs;
+}, 99, 2);
+
+// ===================== FIX PAGINATION 404 CHO CATEGORY PROVIDERS =====================
+// WordPress trả 404 cho /providers/page/N/ vì WP_Query dùng posts_per_page=-1 (1 trang).
+// Filter này chặn 404 sớm khi đang ở category providers và có query_var 'paged'.
+add_filter('pre_handle_404', function ($preempt, $wp_query) {
+    if ($preempt) return $preempt;
+
+    // Chỉ can thiệp khi là category providers có paged
+    if (
+        isset($wp_query->query_vars['category_name']) &&
+        $wp_query->query_vars['category_name'] === 'providers' &&
+        !empty($wp_query->query_vars['paged']) &&
+        $wp_query->query_vars['paged'] > 1
+    ) {
+        return true; // Ngăn WordPress xử lý 404, để category-providers.php tự handle
+    }
+
+    return $preempt;
+}, 10, 2);
+
+// ===================== AUTHOR HELPER FUNCTION =====================
+/**
+ * Get all author data including custom fields (position, custom avatar).
+ * Returns an associative array or null if user not found.
+ */
+function soaplite_get_author_data($author_id)
+{
+    if (empty($author_id)) return null;
+    clean_user_cache($author_id);
+    $user = get_userdata($author_id);
+    if (!$user) return null;
+
+    $author_name     = $user->display_name ?: $user->user_login;
+    $author_bio      = get_the_author_meta('description', $author_id);
+    $author_position = get_user_meta($author_id, 'author_position', true);
+    $custom_avatar   = get_user_meta($author_id, 'author_custom_avatar', true);
+    $author_avatar   = $custom_avatar ?: get_avatar_url($author_id, ['size' => 120]);
+    $author_posts_count = count_user_posts($author_id, 'post', true);
+    $author_slug     = $user->user_nicename ?: $user->user_login;
+    $author_url      = home_url('/authors/' . rawurlencode($author_slug) . '/');
+
+    $user_registered = $user->user_registered;
+    if (empty($user_registered) || $user_registered === '0000-00-00 00:00:00') {
+        $user_registered = current_time('mysql');
+    }
+
+    return [
+        'id'          => (int) $author_id,
+        'name'        => $author_name,
+        'bio'         => $author_bio,
+        'position'    => $author_position,
+        'avatar'      => $author_avatar,
+        'posts_count' => (int) $author_posts_count,
+        'url'         => $author_url,
+        'registered'  => $user_registered,
+    ];
+}
+
+// ===================== CUSTOM AUTHOR PROFILE FIELDS =====================
+/**
+ * Display custom fields on user profile edit screen.
+ */
+function soaplite_show_author_profile_fields($user)
+{
+    $position      = get_user_meta($user->ID, 'author_position', true);
+    $custom_avatar = get_user_meta($user->ID, 'author_custom_avatar', true);
+    wp_nonce_field('soaplite_save_author_fields', 'soaplite_author_nonce');
+?>
+    <h2>Author Profile</h2>
+    <table class="form-table">
+        <tr>
+            <th><label for="author_position">Position / Title</label></th>
+            <td>
+                <input type="text" name="author_position" id="author_position"
+                    value="<?php echo esc_attr($position); ?>" class="regular-text">
+                <p class="description">E.g. Digital Marketing Executive, IT Specialist, Content Writer</p>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="author_custom_avatar">Profile Photo</label></th>
+            <td>
+                <div id="soaplite-avatar-preview" style="margin-bottom:10px;<?php echo $custom_avatar ? '' : 'display:none;'; ?>">
+                    <img src="<?php echo esc_url($custom_avatar); ?>"
+                        style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #188ffe;">
+                </div>
+                <input type="hidden" name="author_custom_avatar" id="author_custom_avatar"
+                    value="<?php echo esc_attr($custom_avatar); ?>">
+                <button type="button" class="button" id="soaplite-avatar-upload-btn">
+                    <?php echo $custom_avatar ? 'Change Photo' : 'Upload Photo'; ?>
+                </button>
+                <button type="button" class="button" id="soaplite-avatar-remove-btn"
+                    style="margin-left:6px;<?php echo $custom_avatar ? '' : 'display:none;'; ?>">
+                    Remove Photo
+                </button>
+                <p class="description">Recommended: square image, at least 200×200px.</p>
+                <script>
+                    jQuery(document).ready(function ($) {
+                        var mediaUploader;
+
+                        $('#soaplite-avatar-upload-btn').on('click', function (e) {
+                            e.preventDefault();
+                            if (mediaUploader) { mediaUploader.open(); return; }
+                            mediaUploader = wp.media({
+                                title: 'Select Profile Photo',
+                                button: { text: 'Use this photo' },
+                                multiple: false,
+                                library: { type: 'image' }
+                            });
+                            mediaUploader.on('select', function () {
+                                var att = mediaUploader.state().get('selection').first().toJSON();
+                                $('#author_custom_avatar').val(att.url);
+                                $('#soaplite-avatar-preview').show().find('img').attr('src', att.url);
+                                $('#soaplite-avatar-upload-btn').text('Change Photo');
+                                $('#soaplite-avatar-remove-btn').show();
+                            });
+                            mediaUploader.open();
+                        });
+
+                        $('#soaplite-avatar-remove-btn').on('click', function (e) {
+                            e.preventDefault();
+                            $('#author_custom_avatar').val('');
+                            $('#soaplite-avatar-preview').hide();
+                            $('#soaplite-avatar-upload-btn').text('Upload Photo');
+                            $(this).hide();
+                        });
+                    });
+                </script>
+            </td>
+        </tr>
+    </table>
+<?php
+}
+add_action('show_user_profile', 'soaplite_show_author_profile_fields');
+add_action('edit_user_profile', 'soaplite_show_author_profile_fields');
+
+/**
+ * Save custom author profile fields.
+ */
+function soaplite_save_author_profile_fields($user_id)
+{
+    if (
+        !isset($_POST['soaplite_author_nonce']) ||
+        !wp_verify_nonce($_POST['soaplite_author_nonce'], 'soaplite_save_author_fields')
+    ) return;
+
+    if (!current_user_can('edit_user', $user_id)) return;
+
+    if (isset($_POST['author_position'])) {
+        update_user_meta($user_id, 'author_position', sanitize_text_field($_POST['author_position']));
+    }
+    if (isset($_POST['author_custom_avatar'])) {
+        update_user_meta($user_id, 'author_custom_avatar', esc_url_raw($_POST['author_custom_avatar']));
+    }
+}
+add_action('personal_options_update', 'soaplite_save_author_profile_fields');
+add_action('edit_user_profile_update', 'soaplite_save_author_profile_fields');
+
+/**
+ * Load media uploader on the user profile admin pages.
+ */
+function soaplite_enqueue_user_profile_scripts($hook)
+{
+    if (!in_array($hook, ['profile.php', 'user-edit.php'])) return;
+    wp_enqueue_media();
+    wp_enqueue_script('jquery');
+}
+add_action('admin_enqueue_scripts', 'soaplite_enqueue_user_profile_scripts');
+// ===================== END AUTHOR HELPER & PROFILE FIELDS =====================
+
+// ===================== AUTHOR URL BASE: /authors/{username}/ =====================
+/**
+ * Author archive: use /authors/{username}/ instead of /author/{username}/
+ *
+ * Problem: WordPress has a Page with slug "authors" (the All Authors listing page).
+ * When the author_base is also "authors", WP's page-matching rules take over and
+ * treat the username segment as a non-existent child page → 404.
+ *
+ * Fix: register explicit rewrite rules with 'top' priority so they run BEFORE
+ * the page slug rules, then also set author_base so get_author_posts_url()
+ * generates the correct URL.
+ */
+add_action('init', function () {
+    global $wp_rewrite;
+    $wp_rewrite->author_base = 'authors';
+
+    // These 'top' rules beat the page-slug rules for the "authors" page.
+    add_rewrite_rule(
+        'authors/([^/]+)/page/?([0-9]{1,})/?$',
+        'index.php?author_name=$matches[1]&paged=$matches[2]',
+        'top'
+    );
+    add_rewrite_rule(
+        'authors/([^/]+)/?$',
+        'index.php?author_name=$matches[1]',
+        'top'
+    );
+}, 1);
+
+/**
+ * Permanently redirect legacy /author/{username}/ URLs to /authors/{username}/.
+ */
+add_action('template_redirect', function () {
+    if (is_admin()) {
+        return;
+    }
+
+    $request_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
+    $request_path = $request_uri ? wp_parse_url($request_uri, PHP_URL_PATH) : '';
+
+    if (!$request_path) {
+        return;
+    }
+
+    $site_path = wp_parse_url(home_url('/'), PHP_URL_PATH);
+    $site_path = $site_path ? trim($site_path, '/') : '';
+    $normalized_path = trim($request_path, '/');
+
+    if ($site_path !== '' && strpos($normalized_path, $site_path . '/') === 0) {
+        $normalized_path = substr($normalized_path, strlen($site_path) + 1);
+    }
+
+    if (!preg_match('#^author/([^/]+)(?:/page/([0-9]{1,}))?/?$#', $normalized_path, $matches)) {
+        return;
+    }
+
+    $target = home_url('/authors/' . rawurlencode($matches[1]) . '/');
+    if (!empty($matches[2])) {
+        $target = home_url('/authors/' . rawurlencode($matches[1]) . '/page/' . absint($matches[2]) . '/');
+    }
+
+    if (!empty($_SERVER['QUERY_STRING'])) {
+        $target = add_query_arg(wp_unslash($_SERVER['QUERY_STRING']), '', $target);
+    }
+
+    wp_safe_redirect($target, 301);
+    exit;
+});
+
+/**
+ * Flush rewrite rules whenever the DB rules don't yet contain the 'authors/([^/]+)' pattern.
+ * Self-healing: runs once after any rules reset, then never again until needed.
+ */
+add_action('init', function () {
+    $rules = get_option('rewrite_rules');
+    if (!is_array($rules)) {
+        flush_rewrite_rules(false);
+        return;
+    }
+    foreach (array_keys($rules) as $pattern) {
+        if (strpos($pattern, 'authors/([^/]+)') !== false) {
+            return; // correct rules already in DB
+        }
+    }
+    flush_rewrite_rules(false);
+}, 999);
+
+/**
+ * Set posts_per_page = 9 on author archive main query.
+ * This makes $wp_query->max_num_pages correct so pagination never 404s.
+ */
+add_action('pre_get_posts', function ($query) {
+    if (!is_admin() && $query->is_author() && $query->is_main_query()) {
+        $query->set('posts_per_page', 9);
+    }
+});
+
+/**
+ * Fix pagination 404 on category hubpages (e.g. /best/page/2/).
+ * category.php uses a custom WP_Query with posts_per_page=6, but the main
+ * query runs with the default posts_per_page (e.g. 10). When a user navigates
+ * to page/2/, WordPress's redirect_canonical checks main query's max_num_pages.
+ * If all posts fit in one page on the main query, WordPress returns 404 before
+ * the template even runs. Fix: sync main query posts_per_page = 6.
+ * Excludes "providers" — handled separately by category-providers.php with
+ * its own fetch-all + manual-pagination logic.
+ */
+add_action('pre_get_posts', function ($query) {
+    if (!is_admin() && $query->is_category() && $query->is_main_query()) {
+        // Resolve category slug from query vars
+        $cat_slug = isset($query->query['category_name']) ? $query->query['category_name'] : '';
+        if (!$cat_slug && !empty($query->query['cat'])) {
+            $term = get_term(intval($query->query['cat']), 'category');
+            $cat_slug = ($term && !is_wp_error($term)) ? $term->slug : '';
+        }
+        // providers has its own template — leave its main query untouched
+        if ($cat_slug === 'providers') return;
+        $query->set('posts_per_page', 6);
+        $query->set('include_children', false);
+    }
+});
+// ===================== END AUTHOR URL BASE =====================

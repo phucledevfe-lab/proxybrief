@@ -1,17 +1,17 @@
 /*
-Theme Name: ProxiesFlow By Phuc 3.2
+Theme Name: Soaplite
 Theme URI: https://wordpress.org/themes/PF_HTMLCF/
-Author: doanleanhnhi
+Author: Le Nguyen Hoai Phuc
 Author URI: https://wordpress.org/
 Description: Our default theme for 2020 is designed to take full advantage of the flexibility of the block editor. Organizations and businesses have the ability to create dynamic landing pages with endless layouts using the group and column blocks. The centered content column and fine-tuned typography also makes it perfect for traditional blogs. Complete editor styles give you a good idea of what your content will look like, even before you publish. You can give your site a personal touch by changing the background colors and the accent color in the Customizer. The colors of all elements on your site are automatically calculated based on the colors you pick, ensuring a high, accessible color contrast for your visitors.
 Tags: blog, one-column, custom-background, custom-colors, custom-logo, custom-menu, editor-style, featured-images, footer-widgets, full-width-template, rtl-language-support, sticky-post, theme-options, threaded-comments, translation-ready, block-styles, wide-blocks, accessibility-ready
-Version: 3.2
+Version: 4.1
 Requires at least: 5.0
 Tested up to: 5.4
 Requires PHP: 7.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Text Domain: StreamingSite
+Text Domain: Soaplite
 This theme, like WordPress, is licensed under the GPL.
 Use it to make something cool, have fun, and share what you've learned with others.
 */
@@ -70,12 +70,13 @@ a {
 header {
   display: block;
   width: 100%;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1); /* Đen nhạt, mỏng */
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  /* Đen nhạt, mỏng */
   position: fixed;
   top: 0;
   background: #fff;
   z-index: 100;
-  padding: 15px 0;
+  padding: 20px 0;
 }
 
 .header {
@@ -90,41 +91,15 @@ header {
 }
 
 .header-logo {
-  width: 45px;
-  height: 45px;
-  background: linear-gradient(145deg, #449df0, #68b5f5); /* xanh ngọc nhạt */
-  border-radius: 17px; /* bo góc mềm */
-  position: relative;
-  transform-origin: center;
-  transition: all 0.2s ease;
+  width: 150px;
 }
 
-/* hình tròn trắng giữa */
-.header-logo::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 17px;
-  height: 17px;
-  background: white;
-  border-radius: 50%;
-}
-
-.header-left:hover .header-logo {
-  transform: scale(1.1);
-}
-
-.header-name {
-  font-size: 25px;
-  font-weight: 300;
-  margin-left: 10px;
-  transition: all 0.2s ease;
+.footer-logo {
+  width: 200px;
 }
 
 .header-left:hover .header-name {
-  color: #449df0;
+  color: #0e88f9;
 }
 
 .header-menu nav ul {
@@ -143,6 +118,7 @@ header {
   text-decoration: none;
   color: #333;
   padding: 10px 0;
+  font-size: 17px;
   display: inline-block;
   position: relative;
   transition: all 0.3s ease-in-out;
@@ -160,12 +136,137 @@ header {
   left: 0;
   width: 0;
   height: 2px;
-  background-color: #449df0; /* Màu xanh, bạn có thể đổi màu khác */
+  background-color: #188ffe;
+  /* Màu xanh, bạn có thể đổi màu khác */
   transition: width 0.3s ease;
 }
 
 .header-menu nav ul li a:hover::after {
   width: 100%;
+}
+
+/* ===== Dropdown Submenu ===== */
+.header-menu nav ul li.menu-item-has-children {
+  position: relative;
+}
+
+.header-menu nav ul li .dropdown-arrow {
+  font-size: 11px;
+  margin-left: 4px;
+  transition: transform 0.25s ease;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.header-menu nav ul li:hover .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.header-menu nav ul li .sub-menu {
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  background: #fff;
+  border: 1px solid #e8ecf0;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.10);
+  min-width: 190px;
+  padding: 8px 0;
+  flex-direction: column;
+  gap: 0;
+  z-index: 200;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+/* Arrow tip trên dropdown */
+.header-menu nav ul li .sub-menu::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 6px solid #e8ecf0;
+}
+
+.header-menu nav ul li .sub-menu::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 6px solid #fff;
+}
+
+.header-menu nav ul li:hover .sub-menu {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.header-menu nav ul li .sub-menu li {
+  position: static;
+  width: 100%;
+}
+
+.header-menu nav ul li .sub-menu li a {
+  display: block;
+  padding: 9px 20px;
+  font-size: 14px;
+  color: #444;
+  font-weight: 400;
+  white-space: nowrap;
+  border-radius: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.header-menu nav ul li .sub-menu li a::after {
+  display: none;
+}
+
+.header-menu nav ul li .sub-menu li a:hover {
+  background: #f0f7ff;
+  color: #188ffe;
+  transform: none;
+}
+
+/* ===== Mobile Submenu ===== */
+.mobile-menu-list li.menu-item-has-children>a .dropdown-arrow {
+  float: right;
+  margin-top: 2px;
+  transition: transform 0.25s ease;
+}
+
+.mobile-menu-list li.menu-item-has-children.open>a .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.mobile-menu-list .sub-menu {
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 0 0 16px;
+  margin: 4px 0 8px;
+  border-left: 2px solid #e8ecf0;
+}
+
+.mobile-menu-list li.menu-item-has-children.open>.sub-menu {
+  display: flex;
+}
+
+.mobile-menu-list .sub-menu li a {
+  font-size: 13px;
+  padding: 7px 12px;
+  color: #666;
 }
 
 a.btn.btn-sign-in {
@@ -180,13 +281,13 @@ a.btn.btn-sign-in {
 
 a.btn.btn-sign-in:hover {
   color: #fff;
-  background: linear-gradient(45deg, #449df0, #68b5f5);
+  background: linear-gradient(45deg, #188ffe, #0e88f9);
   transform: scale(1.05);
 }
 
 a.btn.btn-start-free {
   display: inline-block;
-  background: linear-gradient(45deg, #449df0, #68b5f5);
+  background: linear-gradient(45deg, #188ffe, #0e88f9);
   padding: 5px 12px;
   border-radius: 10px;
   color: white;
@@ -214,6 +315,7 @@ a.btn.btn-start-free:hover {
     opacity: 0.5;
     transform: translateY(30px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -271,7 +373,7 @@ a.btn.btn-start-free:hover {
 
 .mobile-menu nav ul li a:hover {
   background: #f5f5f5;
-  color: #449df0;
+  color: #188ffe;
 }
 
 .mobile-menu-buttons {
@@ -297,37 +399,44 @@ a.btn.btn-start-free:hover {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 10px; /* Thêm gap để tạo khoảng cách */
-  flex-wrap: nowrap; /* Không cho xuống dòng */
+  gap: 10px;
+  /* Thêm gap để tạo khoảng cách */
+  flex-wrap: nowrap;
+  /* Không cho xuống dòng */
 }
 
 a.btn.btn-sign-in {
   display: inline-block;
-  margin-right: 0; /* Bỏ margin-right vì đã có gap */
+  margin-right: 0;
+  /* Bỏ margin-right vì đã có gap */
   font-size: 14px;
-  padding: 8px 16px; /* Tăng padding để cân đối */
+  padding: 8px 16px;
+  /* Tăng padding để cân đối */
   border-radius: 10px;
   text-transform: capitalize;
   transition: all 0.3s ease-in-out;
-  white-space: nowrap; /* Không cho text xuống dòng */
+  white-space: nowrap;
+  /* Không cho text xuống dòng */
 }
 
 a.btn.btn-sign-in:hover {
   color: #fff;
-  background: linear-gradient(45deg, #449df0, #68b5f5);
+  background: linear-gradient(45deg, #188ffe, #0e88f9);
   transform: scale(1.05);
 }
 
 a.btn.btn-start-free {
   display: inline-block;
-  background: linear-gradient(45deg, #449df0, #68b5f5);
-  padding: 8px 16px; /* Tăng padding để cân đối với Sign In */
+  background: linear-gradient(45deg, #188ffe, #0e88f9);
+  padding: 8px 16px;
+  /* Tăng padding để cân đối với Sign In */
   border-radius: 10px;
   color: white;
   font-size: 14px;
   text-transform: capitalize;
   transition: all 0.3s ease-in-out;
-  white-space: nowrap; /* Không cho text xuống dòng */
+  white-space: nowrap;
+  /* Không cho text xuống dòng */
 }
 
 a.btn.btn-start-free:hover {
@@ -336,6 +445,7 @@ a.btn.btn-start-free:hover {
 
 /* Tablet and Mobile Responsive */
 @media (max-width: 1024px) {
+
   .header-menu,
   .header-right {
     display: none;
@@ -348,6 +458,7 @@ a.btn.btn-start-free:hover {
 
 /* Tablet and Mobile Responsive */
 @media (max-width: 1024px) {
+
   .header-menu,
   .header-right {
     display: none;
@@ -400,6 +511,7 @@ footer {
   list-style: none;
   flex-direction: column;
   gap: 10px;
+  margin: 0;
 }
 
 .footer-top nav ul li a {
@@ -420,29 +532,6 @@ footer {
   text-align: center;
   padding: 10px 0;
   border-top: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.footer-logo {
-  width: 25px;
-  height: 25px;
-  background: linear-gradient(145deg, #449df0, #68b5f5); /* xanh ngọc nhạt */
-  border-radius: 10px; /* bo góc mềm */
-  position: relative;
-  transform-origin: center;
-  transition: all 0.2s ease;
-}
-
-/* hình tròn trắng giữa */
-.footer-logo::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 7px;
-  height: 7px;
-  background: white;
-  border-radius: 50%;
 }
 
 .footer-name {
@@ -489,15 +578,6 @@ footer {
     order: 1;
     font-size: 13px;
   }
-
-  .footer-logo-img {
-    width: 28px;
-    height: 28px;
-  }
-
-  .footer-logo-name {
-    font-size: 16px;
-  }
 }
 
 /* Extra small mobile */
@@ -517,8 +597,8 @@ footer {
 
 /* Active btn */
 .active {
-  background: #449df0 !important;
-  border: 2px solid #449df0 !important;
+  background: #188ffe !important;
+  /* border: 2px solid #188ffe !important; */
   color: white !important;
 }
 
@@ -539,7 +619,7 @@ footer {
   display: grid;
   grid-template-columns: 1fr;
   gap: 30px;
-  margin: 30px 0;
+  margin-top: 40px;
 }
 
 .blog-card {
@@ -559,13 +639,13 @@ footer {
 
 /* Đổi màu tiêu đề khi hover */
 .blog-card:hover .blog-title {
-  color: #449df0;
+  color: #188ffe;
 }
 
 .blog-image {
   position: relative;
   width: 100%;
-  height: 220px;
+  height: 173px;
   object-fit: cover;
   object-position: center;
   overflow: hidden;
@@ -574,7 +654,11 @@ footer {
 
 .blog-image img {
   transition: transform 0.6s ease, filter 0.4s ease;
+  width: 100%;
+  object-fit: cover;
+  flex-shrink: 0;
 }
+
 /* Zoom ảnh khi hover */
 .blog-card:hover img {
   transform: scale(1.1);
@@ -593,7 +677,7 @@ footer {
 }
 
 .blog-content {
-  padding: 24px;
+  padding: 10px;
 }
 
 .blog-meta {
@@ -612,11 +696,11 @@ footer {
 
 .blog-title {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 510;
   color: #1a1a1a;
   margin-bottom: 12px;
   line-height: 1.4;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
 }
 
 .blog-description {
@@ -624,7 +708,7 @@ footer {
   color: #666;
   line-height: 1.6;
   margin-bottom: 20px;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
 }
 
 .blog-footer {
@@ -639,7 +723,7 @@ footer {
 }
 
 .read-more {
-  color: #449df0;
+  color: #188ffe;
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -678,7 +762,7 @@ footer {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 30px 0;
+  padding-top: 40px;
 }
 
 .page-numbers {
@@ -691,8 +775,8 @@ footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 50px;
-  height: 50px;
+  min-width: 30px;
+  height: 42px;
   padding: 0 16px;
   border: 1px solid #e3e4e8;
   background: white;
@@ -706,12 +790,12 @@ footer {
 }
 
 .pagination a:hover {
-  background: #68b5f5;
+  background: #0e88f9;
   transform: translateY(-2px);
 }
 
 .pagination .active:hover {
-  background: #68b5f5;
+  background: #0e88f9;
   transform: translateY(-2px);
 }
 
@@ -726,7 +810,7 @@ footer {
 
 .pagination .prev:hover:not(:disabled),
 .pagination .next:hover:not(:disabled) {
-  background: #449df0;
+  background: #188ffe;
 }
 
 .pagination .prev::before {
@@ -798,8 +882,7 @@ footer {
 .content-btn a.btn-cate,
 .filter-buttons a.filter-btn {
   display: inline-block;
-  padding: 10px 20px;
-  margin: 5px;
+  padding: 0px 20px;
   border: 1px solid #ddd;
   border-radius: 5px;
   text-decoration: none;
@@ -844,41 +927,11 @@ footer {
 }
 
 /* ============================================
-   PROXYFLOW SEARCH DROPDOWN STYLES
+   SOAPLITE SEARCH DROPDOWN STYLES
    ============================================ */
 
-/* Search Dropdown Container */
-.search-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  width: 500px;
-  background: white;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-10px);
-  transition: all 0.3s ease;
-  z-index: 1000;
-  max-height: 500px;
-  overflow: hidden;
-}
-
-.search-dropdown.active {
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: translateY(0) !important;
-  background: white !important;
-  border: 1px solid rgba(0, 0, 0, 0.1) !important;
-  color: inherit !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
-}
-
-
 .btn-view-all {
-  background-color: #449df0;
+  background-color: #188ffe;
   color: #fff;
   padding: 5px 20px;
   border: 2px solid #0084ff;
@@ -889,7 +942,7 @@ footer {
 .btn-view-all:hover {
   background-color: #0084ff;
   transform: translateY(-4px);
-  box-shadow: 0 5px 5px #449df061;
+  box-shadow: 0 5px 5px #188ffe61;
 }
 
 .footer-menu-title {
@@ -905,13 +958,13 @@ footer {
 .section-tag {
   display: inline-block;
   background: #ebf5ff;
-  color: #449df0;
+  color: #188ffe;
   padding: 4px 13px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   margin-bottom: 16px;
-  border: 1px solid #449df07b;
+  border: 1px solid #188ffe7b;
 }
 
 .section-tag i {
@@ -922,11 +975,11 @@ footer {
   font-size: 40px;
   color: #0a0a0a;
   margin-bottom: 12px;
-  font-weight: 300;
+  font-weight: 700;
 }
 
-.section-header h1 span {
-  color: #449df0;
+.section-header h2 span {
+  color: #188ffe;
 }
 
 .section-header p {
@@ -1004,26 +1057,31 @@ footer {
 }
 
 .logo-description {
-  font-size: 14px;
+  font-size: 12px;
   padding: 16px 0;
   width: 225px;
 }
 
 h1.wp-block-heading {
-  font-size: 50px;
+  font-size: 58px;
 }
 
-figure.wp-block-image.size-full {
+figure.wp-block-image.size-full,
+.wp-caption {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 24px;
+    width: 100% ! IMPORTANT;
 }
 
-.wp-block-image img {
+.wp-block-image img,
+.wp-caption img {
   box-sizing: border-box;
   height: auto;
-  max-width: 80%;
+  max-width: 75%;
   vertical-align: bottom;
+  margin: auto;
 }
 
 .wp-block-image .aligncenter {
@@ -1032,4 +1090,49 @@ figure.wp-block-image.size-full {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.article-body p strong {
+  font-weight: 510;
+}
+
+figure.wp-block-image {
+  padding: 20px 0;
+}
+
+.rank-math-breadcrumb a:hover {
+  color: #188ffe;
+}
+
+.related-articles-title {
+  font-size: 32px;
+}
+
+.rank-math-breadcrumb {
+  padding-top: 10px;
+}
+
+.article-body a,
+.content-post a {
+  color: #188ffe !important;
+  text-decoration: none !important;
+}
+
+.review-content ol,
+.review-content ul,
+.review-content ol li,
+.review-content ul li,
+.article-body ol,
+.article-body ul,
+.article-body ol li,
+.article-body ul li,
+.article-body ol li span,
+.article-body ul li span,
+.article-body ol,
+.article-body ul,
+.article-body ol li span,
+.article-body ul li span {
+  box-sizing: border-box !important;
+  font-size: 14px !important;
+  font-weight: 300 !important;
 }

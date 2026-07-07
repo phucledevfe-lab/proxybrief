@@ -91,7 +91,7 @@ function render_provider_banner_metabox($post)
             margin: 20px 0 10px 0;
             padding: 10px;
             background: #f0f0f1;
-            border-left: 4px solid #2271b1;
+            border-left: 4px solid #188ffe;
         }
 
         .provider-button-urls {
@@ -219,16 +219,25 @@ function save_provider_banner_metabox($post_id)
 
     if (isset($_POST['provider_banner'])) {
         $data = array(
-            'logo' => sanitize_text_field($_POST['provider_banner']['logo']),
-            'thumbnail' => sanitize_text_field($_POST['provider_banner']['thumbnail']),
-            'summary' => sanitize_textarea_field($_POST['provider_banner']['summary']),
-            'rating' => floatval($_POST['provider_banner']['rating']),
-            'review_count' => sanitize_text_field($_POST['provider_banner']['review_count']),
-            'stats' => array_map('sanitize_text_field', $_POST['provider_banner']['stats']),
-            'visit_url' => esc_url_raw($_POST['provider_banner']['visit_url']),
-            'trial_url' => esc_url_raw($_POST['provider_banner']['trial_url'])
+            'logo'        => esc_url_raw(wp_unslash($_POST['provider_banner']['logo'])),
+            'thumbnail'   => esc_url_raw(wp_unslash($_POST['provider_banner']['thumbnail'])),
+
+            // TEXT DÀI
+            'summary'     => wp_kses_post(wp_unslash($_POST['provider_banner']['summary'])),
+
+            'rating'      => floatval($_POST['provider_banner']['rating']),
+            'review_count' => sanitize_text_field(wp_unslash($_POST['provider_banner']['review_count'])),
+
+            'stats'       => array_map(
+                fn($v) => sanitize_text_field(wp_unslash($v)),
+                $_POST['provider_banner']['stats']
+            ),
+
+            'visit_url'   => esc_url_raw(wp_unslash($_POST['provider_banner']['visit_url'])),
+            'trial_url'   => esc_url_raw(wp_unslash($_POST['provider_banner']['trial_url']))
         );
-        update_post_meta($post_id, '_provider_banner', maybe_serialize($data));
+
+        update_post_meta($post_id, '_provider_banner', $data);
 
         // ✅ THÊM 2 DÒNG NÀY: Save rating riêng để sort
         $rating = floatval($data['rating']);
@@ -280,12 +289,12 @@ function render_provider_pricing_metabox($post)
         }
 
         .pricing-plan-item:hover {
-            border-color: #2271b1;
+            border-color: #188ffe;
             box-shadow: 0 4px 12px rgba(34, 113, 177, 0.1);
         }
 
         .pricing-plan-item.recommended {
-            border-color: #2271b1;
+            border-color: #188ffe;
             background: linear-gradient(135deg, #f0f6fc 0%, #ffffff 100%);
         }
 
@@ -308,7 +317,7 @@ function render_provider_pricing_metabox($post)
         }
 
         .recommended-badge {
-            background: #2271b1;
+            background: #188ffe;
             color: white;
             padding: 4px 12px;
             border-radius: 20px;
@@ -372,7 +381,7 @@ function render_provider_pricing_metabox($post)
         .form-group input[type="text"]:focus,
         .form-group input[type="url"]:focus,
         .form-group textarea:focus {
-            border-color: #2271b1;
+            border-color: #188ffe;
             outline: none;
             box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.1);
         }
@@ -411,7 +420,7 @@ function render_provider_pricing_metabox($post)
         }
 
         .add-plan-btn {
-            background: #2271b1;
+            background: #188ffe;
             color: white;
             border: none;
             padding: 12px 24px;
@@ -619,23 +628,23 @@ function save_provider_pricing_metabox($post_id)
         foreach ($_POST['pricing_plans'] as $plan) {
             if (!empty($plan['title']) && !empty($plan['price']) && !empty($plan['min'])) {
                 // Xử lý features
-                $features = explode("\n", $plan['features']);
-                $features = array_map('trim', $features);
+                $features = explode("\n", wp_unslash($plan['features']));
+                $features = array_map('sanitize_text_field', $features);
                 $features = array_filter($features);
 
                 $pricing_plans[] = array(
-                    'title' => sanitize_text_field($plan['title']),
-                    'price' => sanitize_text_field($plan['price']),
-                    'min' => sanitize_text_field($plan['min']),
-                    'get_started_url' => esc_url_raw($plan['get_started_url']),
+                    'title' => sanitize_text_field(wp_unslash($plan['title'])),
+                    'price' => sanitize_text_field(wp_unslash($plan['price'])),
+                    'min'   => sanitize_text_field(wp_unslash($plan['min'])),
+                    'get_started_url' => esc_url_raw(wp_unslash($plan['get_started_url'])),
                     'features' => $features,
-                    'is_recommended' => isset($plan['is_recommended']) ? true : false
+                    'is_recommended' => !empty($plan['is_recommended'])
                 );
             }
         }
     }
 
-    update_post_meta($post_id, '_provider_pricing', maybe_serialize($pricing_plans));
+    update_post_meta($post_id, '_provider_pricing', $pricing_plans);
 }
 add_action('save_post', 'save_provider_pricing_metabox');
 
@@ -724,7 +733,7 @@ function render_provider_perfect_metabox($post)
 
     <script>
         jQuery(document).ready(function($) {
-            var itemIndex = <?php echo count($items); ?>;
+            var itemIndex = <?php echo is_array($items) ? count($items) : 0; ?>;
 
             $('#add-perfect-item').click(function() {
                 var html = '<div class="perfect-item">' +
@@ -760,10 +769,11 @@ function save_provider_perfect_metabox($post_id)
                 'icon' => sanitize_text_field($item['icon']),
                 'title' => sanitize_text_field($item['title']),
                 'summary' => sanitize_text_field($item['summary']),
-                'desc' => sanitize_textarea_field($item['desc'])
+                'desc'    => wp_kses_post(wp_unslash($item['desc']))
             );
         }
-        update_post_meta($post_id, '_provider_perfect', maybe_serialize($items));
+        update_post_meta($post_id, '_provider_perfect', $items);
+
     }
 }
 add_action('save_post', 'save_provider_perfect_metabox');
@@ -793,7 +803,10 @@ function render_provider_faq_metabox($post)
     wp_nonce_field('provider_faq_nonce', 'provider_faq_nonce_field');
 
     $faqs = get_post_meta($post->ID, '_provider_faq', true);
-    $faqs = $faqs ? maybe_unserialize($faqs) : array();
+    // Đảm bảo $faqs là array
+    if (!is_array($faqs)) {
+        $faqs = array();
+    }
 ?>
 
     <style>
@@ -863,7 +876,7 @@ function render_provider_faq_metabox($post)
 
     <script>
         jQuery(document).ready(function($) {
-            var faqIndex = <?php echo count($faqs); ?>;
+            var faqIndex = <?php echo is_array($faqs) ? count($faqs) : 0; ?>;
 
             $('#add-faq-item').click(function() {
                 var html = '<div class="faq-item">' +
@@ -880,8 +893,10 @@ function render_provider_faq_metabox($post)
 <?php
 }
 
+// ===================== FAQ META BOX (FIXED VERSION) =====================
 function save_provider_faq_metabox($post_id)
 {
+    // Security checks
     if (
         !isset($_POST['provider_faq_nonce_field']) ||
         !wp_verify_nonce($_POST['provider_faq_nonce_field'], 'provider_faq_nonce')
@@ -889,22 +904,38 @@ function save_provider_faq_metabox($post_id)
         return;
     }
 
-    // ✅ BỎ CHECK - Cho phép lưu cho tất cả post types
-    // if (!should_show_provider_meta_boxes()) {
-    //     return;
-    // }
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
 
-    if (isset($_POST['provider_faq'])) {
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+
+    // ✅ Xử lý lưu FAQ
+    if (isset($_POST['provider_faq']) && is_array($_POST['provider_faq'])) {
+
         $faqs = array();
+
         foreach ($_POST['provider_faq'] as $faq) {
-            if (!empty($faq['question']) && !empty($faq['answer'])) {
+            $question = isset($faq['question']) ? stripslashes(trim($faq['question'])) : '';
+            $answer = isset($faq['answer']) ? stripslashes(trim($faq['answer'])) : '';
+
+            if (!empty($question) && !empty($answer)) {
                 $faqs[] = array(
-                    'question' => sanitize_text_field($faq['question']),
-                    'answer' => sanitize_textarea_field($faq['answer'])
+                    'question' => wp_kses_post($question),
+                    'answer' => wp_kses_post($answer)
                 );
             }
         }
-        update_post_meta($post_id, '_provider_faq', maybe_serialize($faqs));
+
+        if (!empty($faqs)) {
+            update_post_meta($post_id, '_provider_faq', $faqs);  
+        } else {
+            delete_post_meta($post_id, '_provider_faq');
+        }
+    } else {
+        delete_post_meta($post_id, '_provider_faq');
     }
 }
 add_action('save_post', 'save_provider_faq_metabox');

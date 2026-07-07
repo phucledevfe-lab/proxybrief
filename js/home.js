@@ -151,7 +151,7 @@ window.addEventListener("resize", () => {
 });
 
 // ============================================
-// PROVIDER SLIDER LOGIC - Fixed for Tablet
+// PROVIDER SLIDER LOGIC - Fixed Responsive Without Refresh
 // ============================================
 
 function initializeProviderSlider() {
@@ -161,6 +161,11 @@ function initializeProviderSlider() {
     console.log("❌ proxy-list not found");
     return;
   }
+
+  if (proxy_best.dataset.sliderInitialized === "true") {
+    return;
+  }
+  proxy_best.dataset.sliderInitialized = "true";
 
   const container = proxy_best.closest(".proxy-slider-container");
   if (!container) {
@@ -191,252 +196,268 @@ function initializeProviderSlider() {
   let scrollLeft = 0;
   let currentIndex = 0;
   let hasMoved = false;
+  let lastPointerX = 0;
+  let lastMoveTime = 0;
+  let dragVelocity = 0;
+  let momentumFrame = null;
 
-  // Wait for images to load
-  setTimeout(() => {
+  // Determine cards to show based on screen size
+  function getCardsToShow() {
+    const width = proxy_best.clientWidth;
+    if (width <= 520) return 1;
+    if (width <= 1100) return 2;
+    return 3; // Desktop: 3 cards
+  }
+
+  // Get current card dimensions and gap
+  function getCurrentDimensions() {
     const cardWidth = cards[0].offsetWidth;
-    const gap = parseInt(getComputedStyle(proxy_best).gap) || 28;
+    const gap = parseInt(getComputedStyle(proxy_best).gap) || 24;
+    return { cardWidth, gap };
+  }
 
-    // Determine cards to show based on screen size
-    function getCardsToShow() {
-      const width = window.innerWidth;
-      if (width < 768) return 1; // Mobile: 1 card
-      if (width < 1024) return 1; // Tablet: 1 card
-      if (width < 1200) return 2; // Small desktop: 2 cards
-      return 3; // Desktop: 3 cards
-    }
-
+  // Initialize or update slider state
+  function updateSliderState() {
     const cardsToShow = getCardsToShow();
     const maxIndex = Math.max(0, cards.length - cardsToShow);
+    const { cardWidth, gap } = getCurrentDimensions();
 
     console.log(
-      `Card width: ${cardWidth}px, Gap: ${gap}px, Cards to show: ${cardsToShow}, Max index: ${maxIndex}`
+      `🔄 Updated: Card width: ${cardWidth}px, Gap: ${gap}px, Cards to show: ${cardsToShow}, Max index: ${maxIndex}`
     );
 
-    // Clear and create dots
+    // Clamp current index to valid range
+    if (currentIndex > maxIndex) {
+      currentIndex = maxIndex;
+    }
+
+    return { cardsToShow, maxIndex, cardWidth, gap };
+  }
+
+  // Create dots
+  function createDots(maxIndex) {
     dotsContainer.innerHTML = "";
     for (let i = 0; i <= maxIndex; i++) {
       const dot = document.createElement("button");
-      dot.className = `slider-dot ${i === 0 ? "active" : ""}`;
+      dot.className = `slider-dot ${i === currentIndex ? "active" : ""}`;
       dot.addEventListener("click", () => scrollToIndex(i));
       dotsContainer.appendChild(dot);
     }
+  }
 
+  // Update dots
+  function updateDots() {
     const dots = dotsContainer.querySelectorAll(".slider-dot");
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle("active", idx === currentIndex);
+    });
+  }
 
-    function updateDots() {
-      dots.forEach((dot, idx) => {
-        dot.classList.toggle("active", idx === currentIndex);
-      });
-    }
+  // Update buttons
+  function updateButtons(maxIndex) {
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.disabled = currentIndex >= maxIndex;
+    prevBtn.style.opacity = currentIndex === 0 ? "0.5" : "1";
+    nextBtn.style.opacity = currentIndex >= maxIndex ? "0.5" : "1";
+  }
 
-    function updateButtons() {
-      prevBtn.disabled = currentIndex === 0;
-      nextBtn.disabled = currentIndex >= maxIndex;
-      prevBtn.style.opacity = currentIndex === 0 ? "0.5" : "1";
-      nextBtn.style.opacity = currentIndex >= maxIndex ? "0.5" : "1";
-    }
+  // Scroll to index
+  function scrollToIndex(index) {
+    const { maxIndex, cardWidth, gap } = updateSliderState();
 
-    function scrollToIndex(index) {
-      // Clamp index to valid range
-      currentIndex = Math.max(0, Math.min(maxIndex, index));
+    // Clamp index to valid range
+    currentIndex = Math.max(0, Math.min(maxIndex, index));
 
-      // Calculate scroll position
-      const scrollDistance = currentIndex * (cardWidth + gap);
+    // Calculate scroll position
+    const scrollDistance = currentIndex * (cardWidth + gap);
 
-      // Use smooth scroll
-      proxy_best.scrollTo({
-        left: scrollDistance,
-        behavior: "smooth",
-      });
-
-      updateDots();
-      updateButtons();
-      console.log(
-        `🎯 Scrolled to index: ${currentIndex}, Distance: ${scrollDistance}px`
-      );
-    }
-
-    function snapToCard() {
-      const scrollPos = proxy_best.scrollLeft;
-      const newIndex = Math.round(scrollPos / (cardWidth + gap));
-      scrollToIndex(newIndex);
-    }
-
-    // Mouse drag
-    proxy_best.addEventListener("mousedown", (e) => {
-      if (e.target.closest("a") || e.target.closest("button")) return;
-
-      isDragging = true;
-      hasMoved = false;
-      proxy_best.classList.add("dragging");
-      startX = e.pageX - proxy_best.offsetLeft;
-      scrollLeft = proxy_best.scrollLeft;
-      e.preventDefault();
+    // Use smooth scroll
+    proxy_best.scrollTo({
+      left: scrollDistance,
+      behavior: "smooth",
     });
 
-    proxy_best.addEventListener("mousemove", (e) => {
-      if (!isDragging) return;
-      e.preventDefault();
-      const x = e.pageX - proxy_best.offsetLeft;
-      const walk = (x - startX) * 1.5;
-      proxy_best.scrollLeft = scrollLeft - walk;
+    updateDots();
+    updateButtons(maxIndex);
 
-      if (Math.abs(walk) > 5) {
-        hasMoved = true;
-      }
-    });
-
-    proxy_best.addEventListener("mouseup", () => {
-      if (isDragging) {
-        isDragging = false;
-        proxy_best.classList.remove("dragging");
-        snapToCard();
-      }
-    });
-
-    proxy_best.addEventListener("mouseleave", () => {
-      if (isDragging) {
-        isDragging = false;
-        proxy_best.classList.remove("dragging");
-        snapToCard();
-      }
-    });
-
-    // Touch drag
-    let touchStartX = 0;
-    let touchScrollLeft = 0;
-
-    proxy_best.addEventListener(
-      "touchstart",
-      (e) => {
-        isDragging = true;
-        hasMoved = false;
-        touchStartX = e.touches[0].pageX;
-        touchScrollLeft = proxy_best.scrollLeft;
-      },
-      { passive: true }
+    console.log(
+      `🎯 Scrolled to index: ${currentIndex}, Distance: ${scrollDistance}px`
     );
+  }
 
-    proxy_best.addEventListener(
-      "touchmove",
-      (e) => {
-        if (!isDragging) return;
-        const x = e.touches[0].pageX;
-        const walk = (touchStartX - x) * 1.5;
-        proxy_best.scrollLeft = touchScrollLeft + walk;
+  // Snap to nearest card
+  function snapToCard() {
+    const { cardWidth, gap } = getCurrentDimensions();
+    const scrollPos = proxy_best.scrollLeft;
+    const newIndex = Math.round(scrollPos / (cardWidth + gap));
+    scrollToIndex(newIndex);
+  }
 
-        if (Math.abs(walk) > 5) {
-          hasMoved = true;
-        }
-      },
-      { passive: true }
-    );
+  function stopMomentum() {
+    if (momentumFrame) {
+      cancelAnimationFrame(momentumFrame);
+      momentumFrame = null;
+    }
+  }
 
-    proxy_best.addEventListener("touchend", () => {
+  function startMomentum() {
+    stopMomentum();
+
+    const step = () => {
+      if (Math.abs(dragVelocity) < 0.08) {
+        dragVelocity = 0;
+        snapToCard();
+        return;
+      }
+
+      proxy_best.scrollLeft -= dragVelocity * 18;
+      dragVelocity *= 0.92;
+      momentumFrame = requestAnimationFrame(step);
+    };
+
+    momentumFrame = requestAnimationFrame(step);
+  }
+
+  // Mouse drag handlers
+  proxy_best.addEventListener("mousedown", (e) => {
+    if (e.target.closest("a") || e.target.closest("button")) return;
+
+    stopMomentum();
+    isDragging = true;
+    hasMoved = false;
+    dragVelocity = 0;
+    proxy_best.classList.add("dragging");
+    startX = e.pageX - proxy_best.offsetLeft;
+    scrollLeft = proxy_best.scrollLeft;
+    lastPointerX = e.pageX;
+    lastMoveTime = performance.now();
+    e.preventDefault();
+  });
+
+  proxy_best.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    const x = e.pageX - proxy_best.offsetLeft;
+    const walk = (x - startX) * 1.15;
+    proxy_best.scrollLeft = scrollLeft - walk;
+
+    const now = performance.now();
+    const deltaX = e.pageX - lastPointerX;
+    const deltaTime = now - lastMoveTime;
+    if (deltaTime > 0) {
+      dragVelocity = deltaX / deltaTime;
+    }
+    lastPointerX = e.pageX;
+    lastMoveTime = now;
+
+    if (Math.abs(walk) > 5) {
+      hasMoved = true;
+    }
+  });
+
+  proxy_best.addEventListener("mouseup", () => {
+    if (isDragging) {
       isDragging = false;
-      snapToCard();
-    });
+      proxy_best.classList.remove("dragging");
+      if (Math.abs(dragVelocity) > 0.08) {
+        startMomentum();
+      } else {
+        snapToCard();
+      }
+    }
+  });
 
-    // Navigation buttons
-    prevBtn.addEventListener("click", () => {
-      console.log("⬅️ Prev button clicked");
-      scrollToIndex(currentIndex - 1);
-    });
+  proxy_best.addEventListener("mouseleave", () => {
+    if (isDragging) {
+      isDragging = false;
+      proxy_best.classList.remove("dragging");
+      if (Math.abs(dragVelocity) > 0.08) {
+        startMomentum();
+      } else {
+        snapToCard();
+      }
+    }
+  });
 
-    nextBtn.addEventListener("click", () => {
-      console.log("➡️ Next button clicked");
-      scrollToIndex(currentIndex + 1);
-    });
+  proxy_best.addEventListener(
+    "scroll",
+    () => {
+      const { cardWidth, gap, maxIndex } = updateSliderState();
+      const nextIndex = Math.round(proxy_best.scrollLeft / (cardWidth + gap));
+      const safeIndex = Math.max(0, Math.min(maxIndex, nextIndex));
 
-    // Prevent click on links when dragging
-    proxy_best.addEventListener(
-      "click",
-      (e) => {
-        if (hasMoved && e.target.closest("a")) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      },
-      true
-    );
+      if (safeIndex !== currentIndex) {
+        currentIndex = safeIndex;
+        updateDots();
+        updateButtons(maxIndex);
+      }
+    },
+    { passive: true }
+  );
 
-    // Handle window resize
-    let resizeTimer;
-    window.addEventListener("resize", () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        // Recalculate on resize
-        const newCardsToShow = getCardsToShow();
-        const newMaxIndex = Math.max(0, cards.length - newCardsToShow);
+  // Navigation buttons
+  prevBtn.addEventListener("click", () => {
+    console.log("⬅️ Prev button clicked");
+    scrollToIndex(currentIndex - 1);
+  });
 
-        // Reset if current index is out of bounds
-        if (currentIndex > newMaxIndex) {
-          currentIndex = 0;
-          scrollToIndex(0);
-        }
+  nextBtn.addEventListener("click", () => {
+    console.log("➡️ Next button clicked");
+    scrollToIndex(currentIndex + 1);
+  });
 
-        // Recreate dots
-        dotsContainer.innerHTML = "";
-        for (let i = 0; i <= newMaxIndex; i++) {
-          const dot = document.createElement("button");
-          dot.className = `slider-dot ${i === currentIndex ? "active" : ""}`;
-          dot.addEventListener("click", () => scrollToIndex(i));
-          dotsContainer.appendChild(dot);
-        }
+  // Prevent click on links when dragging
+  proxy_best.addEventListener(
+    "click",
+    (e) => {
+      if (hasMoved && e.target.closest("a")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true
+  );
 
-        updateButtons();
-      }, 250);
-    });
+  // Handle window resize with debounce
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      console.log("📐 Window resized - updating slider...");
 
-    updateButtons();
+      // Update state and recreate dots
+      const { maxIndex } = updateSliderState();
+      createDots(maxIndex);
+
+      // Re-scroll to current index with new dimensions
+      scrollToIndex(currentIndex);
+    }, 250);
+  });
+
+  // Initial setup
+  setTimeout(() => {
+    const { maxIndex } = updateSliderState();
+    createDots(maxIndex);
+    updateButtons(maxIndex);
     console.log("✅ Provider slider initialized successfully");
   }, 300);
 }
 
 // ============================================
-// INITIALIZE EVERYTHING ON DOM READY
+// INITIALIZE ON DOM READY
 // ============================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("🚀 DOM Content Loaded - Initializing sliders...");
-
-  // Initialize provider slider
+  console.log("🚀 DOM Content Loaded - Initializing provider slider...");
   initializeProviderSlider();
-
-  // Initialize testimonials slider
-  slides = document.querySelectorAll(".slide");
-  totalSlides = slides.length;
-  currentSlide = 0;
-  createDots();
-  updateSlider();
-  startAutoSlide();
-
-  const sliderWrapper = document.querySelector(
-    ".testimonials-slider .slider-wrapper"
-  );
-  if (sliderWrapper) {
-    sliderWrapper.addEventListener("mouseenter", () => {
-      clearInterval(autoSlideInterval);
-    });
-
-    sliderWrapper.addEventListener("mouseleave", () => {
-      startAutoSlide();
-    });
-  }
-
-  console.log("✅ All sliders initialized successfully");
 });
 
 // ============================================
-// INITIALIZE EVERYTHING ON DOM READY
+// INITIALIZE EVERYTHING ON DOM READY PARTNERS
 // ============================================
 
 document.addEventListener("DOMContentLoaded", () => {
   console.log("🚀 DOM Content Loaded - Initializing sliders...");
-
-  // Initialize provider slider
-  initializeProviderSlider();
 
   // Initialize testimonials slider (no fetch needed, rendered by PHP)
   slides = document.querySelectorAll(".slide");

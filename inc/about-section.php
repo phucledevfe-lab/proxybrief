@@ -150,12 +150,12 @@ function render_about_section_content_meta_box($post)
         }
 
         .btn-upload {
-            background: #449df0;
+            background: #188ffe;
             color: white;
         }
 
         .btn-upload:hover {
-            background: #3285d1;
+            background: #0e88f9;
         }
 
         .btn-remove {
@@ -353,19 +353,21 @@ function save_about_section_meta($post_id)
         return;
     }
 
+    // UNSLASH TRƯỚC
     $data = array(
-        'main_title' => sanitize_text_field($_POST['about_main_title']),
-        'description' => sanitize_textarea_field($_POST['about_description']),
-        'feature1' => sanitize_text_field($_POST['about_feature1']),
-        'feature2' => sanitize_text_field($_POST['about_feature2']),
-        'feature3' => sanitize_text_field($_POST['about_feature3']),
-        'btn_text' => sanitize_text_field($_POST['about_btn_text']),
-        'btn_url' => esc_url_raw($_POST['about_btn_url']),
-        'image' => esc_url_raw($_POST['about_image'])
+        'main_title' => sanitize_text_field(wp_unslash($_POST['about_main_title'])),
+        'description' => wp_kses_post(wp_unslash($_POST['about_description'])),
+        'feature1' => sanitize_text_field(wp_unslash($_POST['about_feature1'])),
+        'feature2' => sanitize_text_field(wp_unslash($_POST['about_feature2'])),
+        'feature3' => sanitize_text_field(wp_unslash($_POST['about_feature3'])),
+        'btn_text' => sanitize_text_field(wp_unslash($_POST['about_btn_text'])),
+        'btn_url' => esc_url_raw(wp_unslash($_POST['about_btn_url'])),
+        'image' => esc_url_raw(wp_unslash($_POST['about_image']))
     );
 
-    update_post_meta($post_id, '_about_section_data', maybe_serialize($data));
+    update_post_meta($post_id, '_about_section_data', $data);
 }
+
 add_action('save_post_about_section', 'save_about_section_meta');
 
 // ===================== HELPER FUNCTION =====================
@@ -417,11 +419,13 @@ function render_about_section()
 
     <section class="about-section">
         <div class="container-home-about" style="padding: 50px;">
-            <div class="about-content">
+            <div class="about-content wrapper">
                 <!-- Left Side: Text Content -->
                 <div class="about-left">
                     <h2><?php echo esc_html($data['main_title']); ?></h2>
-                    <p class="about-description"><?php echo nl2br(esc_html($data['description'])); ?></p>
+                    <div class="about-description">
+                        <?php echo wpautop(wp_kses_post($data['description'])); ?>
+                    </div>
 
                     <div class="about-features">
                         <?php if (!empty($data['feature1'])): ?>
@@ -472,20 +476,12 @@ function render_about_section()
 
     <style>
         .about-section {
-            background: linear-gradient(135deg, #449df0 30%, #fff 100%);
+            background-image: url("<?php echo get_template_directory_uri(); ?>/images/BG S.png");
             position: relative;
             overflow: hidden;
-        }
-
-        .about-section::before {
-            content: "";
-            position: absolute;
-            top: -50%;
-            right: -20%;
-            width: 800px;
-            height: 800px;
-            background: radial-gradient(circle, rgba(68, 157, 240, 0.15) 0%, transparent 70%);
-            border-radius: 50%;
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
         }
 
         .about-content {
@@ -506,7 +502,7 @@ function render_about_section()
             font-size: 42px;
             color: white;
             margin-bottom: 24px;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1.2;
         }
 
@@ -544,7 +540,7 @@ function render_about_section()
             align-items: center;
             justify-content: center;
             padding: 16px 40px;
-            background: #449df0;
+            background: #188ffe;
             color: white;
             border-radius: 12px;
             font-size: 16px;
@@ -555,7 +551,7 @@ function render_about_section()
         }
 
         .btn-about-primary:hover {
-            background: #3285d1;
+            background: #0e88f9;
             transform: translateY(-3px);
             box-shadow: 0 6px 30px rgba(68, 157, 240, 0.5);
         }
@@ -594,7 +590,7 @@ function render_about_section()
         .decoration-1 {
             width: 200px;
             height: 200px;
-            background: linear-gradient(135deg, #449df0, #68b5f5);
+            background: linear-gradient(135deg, #188ffe, #68b5f5);
             top: -50px;
             right: -50px;
             opacity: 0.2;

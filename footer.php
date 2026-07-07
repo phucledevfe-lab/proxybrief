@@ -5,27 +5,16 @@
                 <nav>
                     <div class="logo-footer">
                         <a href="<?php echo home_url('/'); ?>" class="header-left">
-                            <div class="header-logo"></div>
-                            <div class="header-name">ProxyFlow</div>
+                            <div class="footer-logo">
+                                <img src="<?php echo get_template_directory_uri(); ?>/images/Proxybrief primary logo.png" alt="Proxybrief">
+                            </div>
                         </a>
-                        <div class="logo-description">Make the right proxy decisions with our honest provider reviews, data-driven research</div>
-                    </div>
-                    <!-- Social Media Boxes -->
-                    <div class="footer-social-boxes">
-                        <a href="https://twitter.com/yourprofile" target="_blank" rel="noopener noreferrer" class="social-box" aria-label="Twitter">
-                            <i class="fa-brands fa-x-twitter"></i>
-                        </a>
-                        <a href="https://youtube.com/@yourchannel" target="_blank" rel="noopener noreferrer" class="social-box" aria-label="YouTube">
-                            <i class="fa-brands fa-youtube"></i>
-                        </a>
-                        <a href="https://discord.gg/yourinvite" target="_blank" rel="noopener noreferrer" class="social-box" aria-label="Discord">
-                            <i class="fa-brands fa-discord"></i>
-                        </a>
+                        <div class="logo-description"></div>
                     </div>
                 </nav>
 
                 <nav>
-                    <div class="footer-menu-title">Soaplite</div>
+                    <div class="footer-menu-title">Proxybrief</div>
                     <?php
                     if (has_nav_menu('footer-proxies-menu-soaplite')) {
                         wp_nav_menu(array(
@@ -49,7 +38,7 @@
                 </nav>
 
                 <nav>
-                    <div class="footer-menu-title">Proxies</div>
+                    <div class="footer-menu-title">Best</div>
 
                     <?php
                     if (has_nav_menu('footer-proxies-menu-proxies')) {
@@ -74,7 +63,7 @@
                     ?>
                 </nav>
                 <nav>
-                    <div class="footer-menu-title">Reviews</div>
+                    <div class="footer-menu-title">Providers</div>
 
                     <?php
                     if (has_nav_menu('footer-proxies-menu-reviews')) {
@@ -99,7 +88,7 @@
                 </nav>
             </div>
             <div class="footer-bottom">
-                © 2025 TechFlow. All rights reserved.
+                © 2026 Proxybrief. All rights reserved.
             </div>
         </div>
     </footer>

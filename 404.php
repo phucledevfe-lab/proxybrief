@@ -15,13 +15,13 @@
         <div class="error-404-hero">
             <!-- 404 Illustration -->
             <div class="error-404-illustration">
-                <img src="<?php echo get_template_directory_uri(); ?>/images/404-illustration-removebg-preview.png" alt="404 Not Found">
+                <img src="<?php echo get_template_directory_uri(); ?>/images/404.svg" alt="404 Not Found">
             </div>
 
             <!-- Error Text -->
             <div class="error-404-text">
-                <h1 class="error-404-title">OOPS!</h1>
-                <h2 class="error-404-subtitle">Page not found</h2>
+                <div class="error-404-title">OOPS!</div>
+                <h1 class="error-404-subtitle">Page not found</h1>
                 <p class="error-404-description">
                     We couldn't find what you're looking for.<br>
                     Let's find a better place for you to go.
@@ -48,17 +48,17 @@
 
         <!-- Category Buttons -->
         <div class="error-404-categories">
-            <a href="<?php echo home_url('/category/provider-review/'); ?>" class="error-category-btn">
+            <a href="<?php echo home_url('/providers/'); ?>" class="error-category-btn">
                 <i class="fa-solid fa-star"></i>
-                Provider Reviews
+                <h2>Providers</h2>
             </a>
-            <a href="<?php echo home_url('/blog/'); ?>" class="error-category-btn">
+            <a href="<?php echo home_url('/best/'); ?>" class="error-category-btn">
                 <i class="fa-solid fa-newspaper"></i>
-                Blog Articles
+                <h2>Best</h2>
             </a>
-            <a href="<?php echo home_url('/about/'); ?>" class="error-category-btn">
+            <a href="<?php echo home_url('/about-us/'); ?>" class="error-category-btn">
                 <i class="fa-solid fa-circle-info"></i>
-                About Us
+                <h2>About us</h2>
             </a>
         </div>
 
@@ -73,18 +73,18 @@
     </div>
 </main>
 
-<!-- Initialize 404 Search (reuses ProxySearch logic) -->
+<!-- Initialize 404 Search (reuses SoapliteSearch logic) -->
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Wait for ProxySearch to be available
+        // Wait for SoapliteSearch to be available
         function init404Search() {
-            if (typeof ProxySearch === 'undefined') {
+            if (typeof SoapliteSearch === 'undefined') {
                 setTimeout(init404Search, 50);
                 return;
             }
 
-            // Create ProxySearch instance for 404 page
-            const search404 = new ProxySearch();
+            // Create SoapliteSearch instance for 404 page
+            const search404 = new SoapliteSearch();
 
             // Override cacheElements to use 404 form
             search404.cacheElements = function() {

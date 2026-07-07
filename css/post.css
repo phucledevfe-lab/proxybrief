@@ -1,3 +1,7 @@
+main.review-summary {
+  margin-top: 40px;
+}
+
 .container {
   display: grid;
   grid-template-columns: 2.5fr 7.5fr;
@@ -15,41 +19,6 @@
   align-self: start;
 }
 
-.toc {
-  background: #fff;
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-}
-
-.toc h3 {
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 12px;
-  color: #111827;
-}
-
-.toc ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.toc li {
-  margin-bottom: 8px;
-}
-
-.toc a {
-  text-decoration: none;
-  color: #333;
-  font-size: 12px;
-  transition: color 0.2s;
-}
-
-.toc a:hover {
-  color: black;
-}
-
 /* ===== Right Content ===== */
 .right-content {
   padding-top: 100px;
@@ -58,7 +27,7 @@
 .article-tag {
   display: inline-block;
   background-color: rgba(68, 157, 240, 0.1);
-  color: #449df0;
+  color: #188ffe;
   padding: 4px 10px;
   border-radius: 6px;
   font-size: 12px;
@@ -71,9 +40,9 @@
 }
 
 .article-title {
-  font-size: 28px;
+  font-size: 48px;
+  line-height: 64px;
   font-weight: 600;
-  color: #111827;
   margin: 10px 0 20px;
 }
 
@@ -109,7 +78,7 @@
 }
 
 .share-buttons button:hover {
-  background-color: #449df0;
+  background-color: #0e88f9;
   color: white;
   transition: all 0.5s ease;
 }
@@ -128,25 +97,44 @@ figure.wp-block-image.size-large {
 }
 
 .article-body p {
-  font-size: 15px;
-  color: #374151;
-  margin: 18px 0;
-  line-height: 25px;
+  margin: 10px 0;
+  line-height: 22px;
+  font-size: 14px;
+  font-weight: 300;
+}
+
+.article-body h2 {
+  font-size: 32px;
+  font-weight: 500;
+  margin: 15px 0;
 }
 
 .article-body h3 {
-  font-size: 18px;
-  color: #111827;
+  font-size: 24px;
+  font-weight: 500;
+  margin: 15px 0;
 }
 
-.article-body ul {
+.article-body h4 {
+  font-size: 14px;
+  color: #111827;
+  font-weight: 500;
+}
+
+.article-body .wp-caption-text {
+  text-align: center;
+  font-size: 13px;
+  color: #6b6b6b;
+  font-style: italic;
+}
+
+/* .article-body ul {
   padding-left: 20px;
   margin-bottom: 20px;
-}
+} */
 
-.article-body li {
-  margin-bottom: 6px;
-  color: #4b5563;
+.wp-block-list li {
+  margin: 5px 0;
 }
 
 .back-btn {
@@ -171,12 +159,13 @@ figure.wp-block-image.size-large {
 }
 
 .btn-back:hover {
-  background-color: #68b5f5;
-  border: 1px solid #449df0;
+  background-color: #0e88f9;
+  border: 1px solid #188ffe;
 }
 
 .btn-back:hover i {
-  transform: translateX(-7px); /* icon dịch sang trái khi hover */
+  transform: translateX(-7px);
+  /* icon dịch sang trái khi hover */
   transition: all 0.3s ease;
 }
 
@@ -192,7 +181,7 @@ figure.wp-block-image.size-large {
 
 .related-articles h2 {
   font-size: 28px;
-  font-weight: 600;
+  font-weight: 510;
   margin-bottom: 10px;
   color: #111827;
 }
@@ -236,12 +225,32 @@ figure.wp-block-image.size-large {
 .article-card:hover .article-image img {
   transform: scale(1.2);
 }
-/* Image + Tag */
+
+/* Image */
 .article-image {
   position: relative;
   width: 100%;
   height: 200px;
   overflow: hidden;
+  background: #f5f5f5;
+  /* Thêm background */
+}
+
+.article-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  /* Thêm để ảnh sắc nét hơn */
+  image-rendering: -webkit-optimize-contrast;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+/* Giảm scale xuống để ảnh ít bị vỡ hơn */
+.article-card:hover .article-image img {
+  transform: scale(1.05);
+  /* Giảm từ 1.2 xuống 1.05 */
 }
 
 .article-image img {
@@ -270,14 +279,15 @@ figure.wp-block-image.size-large {
 
 .article-content h3 {
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 510;
   color: #111827;
   margin-bottom: 8px;
   transition: all 0.3s ease;
+  -webkit-line-clamp: 2;
 }
 
 .article-card:hover h3 {
-  color: #449df0;
+  color: #188ffe;
 }
 
 .article-content p {
@@ -285,7 +295,7 @@ figure.wp-block-image.size-large {
   color: #6b7280;
   margin-bottom: 16px;
   line-height: 1.5;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
 }
 
 /* Meta info */
@@ -383,6 +393,7 @@ figure.wp-block-image.size-large {
     display: block;
     margin: 20px 0;
   }
+
   /* 
   .toc-toggle {
     background:white;
@@ -410,7 +421,7 @@ figure.wp-block-image.size-large {
   }
 
   .toc-toggle:hover {
-    background-color: #449df0;
+    background-color: #0e88f9;
     color: white;
     transition: all 0.5s ease;
   }
@@ -457,6 +468,7 @@ figure.wp-block-image.size-large {
 
 /* Mobile */
 @media (max-width: 600px) {
+
   /* ===== Header ===== */
   .site-title {
     font-size: 1.2rem;
@@ -483,6 +495,7 @@ figure.wp-block-image.size-large {
 }
 
 @media (min-width: 992px) {
+
   /* TOC di động ẩn trên PC */
   .toc-mobile {
     display: none;
@@ -498,11 +511,11 @@ h2 .wp-block-heading {
   padding-bottom: 10px;
 }
 
-ul.wp-block-list {
+/* ul.wp-block-list {
   margin-left: 40px;
   font-size: 14px;
   margin-bottom: 10px;
-}
+} */
 
 .wp-block-image :where(figcaption) {
   margin-bottom: 1em;
@@ -517,7 +530,414 @@ td {
   font-size: 14px;
 }
 
+/* ===== Blog Content Table Styles ===== */
+.article-body table,
+.right-content table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 28px 0;
+  font-size: 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+  border: 1px solid #e5e7eb;
+}
+
+.article-body table thead th,
+.right-content table thead th {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  padding: 14px 18px;
+  text-align: left;
+  white-space: nowrap;
+  border: none;
+}
+
+.article-body table thead th:first-child,
+.right-content table thead th:first-child {
+  border-radius: 12px 0 0 0;
+}
+
+.article-body table thead th:last-child,
+.right-content table thead th:last-child {
+  border-radius: 0 12px 0 0;
+}
+
+.article-body table tbody tr,
+.right-content table tbody tr {
+  transition: background 0.18s;
+}
+
+.article-body table tbody tr:nth-child(odd),
+.right-content table tbody tr:nth-child(odd) {
+  background: #f8faff;
+}
+
+.article-body table tbody tr:nth-child(even),
+.right-content table tbody tr:nth-child(even) {
+  background: #ffffff;
+}
+
+.article-body table tbody tr:hover,
+.right-content table tbody tr:hover {
+  background: #eef6ff;
+}
+
+.article-body table tbody td,
+.right-content table tbody td {
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 300;
+  color: #374151;
+  border-bottom: 1px solid #f0f3f8;
+  vertical-align: middle;
+  line-height: 1.5;
+}
+
+.article-body table tbody td:first-child,
+.right-content table tbody td:first-child {
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.article-body table tbody tr:last-child td,
+.right-content table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.article-body table tbody tr:last-child td:first-child,
+.right-content table tbody tr:last-child td:first-child {
+  border-radius: 0 0 0 12px;
+}
+
+.article-body table tbody tr:last-child td:last-child,
+.right-content table tbody tr:last-child td:last-child {
+  border-radius: 0 0 12px 0;
+}
+
+/* wp-block-table specific overrides */
+.article-body .wp-block-table,
+.right-content .wp-block-table {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 28px 0;
+  border: none;
+}
+
+.article-body .wp-block-table table,
+.right-content .wp-block-table table {
+  margin: 0;
+  min-width: 480px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Clear WP Gutenberg block default cell borders */
+.article-body .wp-block-table td,
+.article-body .wp-block-table th,
+.right-content .wp-block-table td,
+.right-content .wp-block-table th {
+  border: none;
+  border-bottom: 1px solid #f0f3f8;
+  padding: 12px 18px;
+}
+
+.article-body .wp-block-table thead th,
+.right-content .wp-block-table thead th {
+  border-bottom: none;
+}
+
+.article-body .wp-block-table thead,
+.right-content .wp-block-table thead {
+  border-bottom: none;
+}
+
+.article-body .wp-block-table tbody tr:last-child td,
+.right-content .wp-block-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Responsive table */
+@media (max-width: 768px) {
+
+  .article-body table,
+  .right-content table {
+    font-size: 13px;
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+
+  .article-body table thead th,
+  .right-content table thead th {
+    padding: 11px 14px;
+    font-size: 12px;
+  }
+
+  .article-body table tbody td,
+  .right-content table tbody td {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .article-body table thead th,
+  .right-content table thead th {
+    padding: 10px 12px;
+  }
+
+  .article-body table tbody td,
+  .right-content table tbody td {
+    padding: 9px 12px;
+  }
+}
+
+/* ===== Content Link Styles (shared across all post types) ===== */
+.article-body a,
+.content-post a {
+  color: #188ffe;
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+.article-body a:hover,
+.content-post a:hover {
+  opacity: 0.8;
+}
+
 .wp-block-embed__wrapper {
   position: relative;
   font-size: 14px;
+}
+
+#toc-list li:not(.toc-sub) a,
+#toc-list-mobile li:not(.toc-sub) a {
+  color: #000;
+  text-decoration: none;
+  transition: color 0.2s;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 1;
+}
+
+#toc-list li.toc-sub a,
+#toc-list-mobile li.toc-sub a {
+  color: #666;
+  text-decoration: none;
+  transition: color 0.2s;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 1;
+}
+
+ol,
+ul {
+  box-sizing: border-box;
+  margin-left: 40px;
+  font-size: 14px;
+  margin-bottom: 10px;
+  font-weight: 300;
+}
+
+nav.rank-math-breadcrumb {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.wp-block-list li strong {
+  font-weight: 510;
+}
+
+/* Author Box - Simple & Compact */
+.author-box {
+  margin: 40px 0;
+  padding: 30px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+  border: 2px solid #e0f2fe;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.author-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #188ffe 0%, #64b5f6 100%);
+}
+
+.author-box-content {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.author-avatar-single {
+  flex-shrink: 0;
+}
+
+.author-avatar-single img {
+  width: 80px !important;
+  min-width: 80px !important;
+  max-width: 80px !important;
+  height: 80px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border: 3px solid #188ffe;
+  box-shadow: 0 4px 12px rgba(68, 157, 240, 0.15);
+  display: block;
+  flex-shrink: 0;
+}
+
+.author-info {
+  flex: 1;
+}
+
+.author-name {
+  font-size: 20px;
+  font-weight: 510;
+  color: #1a1a1a;
+  margin: 0 0 3px 0;
+  line-height: 1.2;
+}
+
+.author-role {
+  font-size: 13px;
+  color: #188ffe;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+}
+
+.author-bio {
+  line-height: 1.6;
+  color: #555;
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.author-meta {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #666;
+}
+
+.meta-item i {
+  color: #188ffe;
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .author-box {
+    padding: 20px;
+  }
+
+  .author-box-content {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .author-name {
+    font-size: 18px;
+  }
+
+  .author-meta {
+    justify-content: center;
+  }
+}
+
+/* Blog FAQ Styles */
+.blog-faq-section {
+  padding: 30px 0;
+  border-top: 1px solid #e0e0e0;
+}
+
+.blog-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.blog-faq-item {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.blog-faq-item:hover {
+  border-color: #449df0;
+  box-shadow: 0 2px 8px rgba(68, 157, 240, 0.1);
+}
+
+.blog-faq-question {
+  padding: 20px;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 600;
+  background: #f9f9f9;
+  transition: all 0.3s ease;
+}
+
+.blog-faq-question:hover {
+  background: #f0f6fc;
+  color: #449df0;
+}
+
+.blog-toggle-icon {
+  transition: transform 0.3s ease;
+  color: #449df0;
+}
+
+.blog-faq-item.active-faq .blog-toggle-icon {
+  transform: rotate(180deg);
+}
+
+.blog-faq-answer-container {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.blog-faq-item.active-faq .blog-faq-answer-container {
+  max-height: 500px;
+}
+
+.blog-faq-answer-content {
+  padding: 20px;
+  background: white;
+}
+
+.blog-faq-answer {
+  margin: 0;
+  line-height: 1.6;
+  color: #333;
 }

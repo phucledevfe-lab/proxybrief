@@ -1,8 +1,4 @@
-// ============================================
-// PROXYFLOW SEARCH SYSTEM - CLASS RENAMED TO search-expanded
-// ============================================
-
-class ProxySearch {
+class SoapliteSearch {
   constructor() {
     this.API_SEARCH = this.getRestUrl();
 
@@ -25,14 +21,14 @@ class ProxySearch {
   }
 
   getRestUrl() {
-    if (typeof proxyflowSearch !== "undefined" && proxyflowSearch.apiUrl) {
-      return proxyflowSearch.apiUrl;
+    if (typeof soapliteSearch !== "undefined" && soapliteSearch.apiUrl) {
+      return soapliteSearch.apiUrl;
     }
     if (typeof wpApiSettings !== "undefined" && wpApiSettings.root) {
-      return wpApiSettings.root + "proxyflow/v1/search";
+      return wpApiSettings.root + "soaplite/v1/search";
     }
     const baseUrl = window.location.origin;
-    return baseUrl + "/wp-json/proxyflow/v1/search";
+    return baseUrl + "/wp-json/soaplite/v1/search";
   }
 
   init() {
@@ -551,5 +547,5 @@ class ProxySearch {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  new ProxySearch();
+  new SoapliteSearch();
 });

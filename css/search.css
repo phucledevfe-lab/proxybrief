@@ -47,7 +47,7 @@
 }
 
 .desktop-search .search-button:hover {
-  color: #449df0;
+  color: #188ffe;
   transform: scale(1.1);
 }
 
@@ -57,7 +57,7 @@
 }
 
 .desktop-search .search-form.search-expanded .search-button {
-  color: #449df0;
+  color: #188ffe;
 }
 
 .desktop-search .search-form.search-expanded .search-button i {
@@ -210,7 +210,7 @@
 /* Loading animation */
 .search-loading i {
   font-size: 40px;
-  color: #449df0;
+  color: #188ffe;
   margin-bottom: 16px;
   animation: spin 1s linear infinite;
 }
@@ -276,7 +276,7 @@
 
 .search-section-header i {
   font-size: 14px;
-  color: #449df0;
+  color: #188ffe;
 }
 
 /* Search Result Items */
@@ -299,14 +299,14 @@
 
 .search-result-item:hover {
   background: white;
-  border-color: #449df0;
+  border-color: #188ffe;
   box-shadow: 0 4px 16px rgba(68, 157, 240, 0.1);
   transform: translateY(-2px);
 }
 
 .search-result-item.selected {
   background: #e8f4fd;
-  border-color: #449df0;
+  border-color: #188ffe;
 }
 
 .search-result-image {
@@ -401,7 +401,7 @@
 .search-result-price {
   font-size: 14px;
   font-weight: 700;
-  color: #449df0;
+  color: #188ffe;
   display: inline-block;
   background: #e8f4fd;
   padding: 4px 10px;
@@ -458,7 +458,7 @@
 }
 
 .search-result-item:hover .search-result-arrow {
-  color: #449df0;
+  color: #188ffe;
   transform: translateX(4px);
 }
 
@@ -522,7 +522,7 @@
   }
 
   .mobile-search .search-form.search-expanded .search-button {
-    color: #449df0;
+    color: #188ffe;
   }
 
   .mobile-search .search-button i {
@@ -561,7 +561,7 @@
   }
 
   .mobile-search .search-form.search-expanded .search-input {
-    width: calc(100vw - 145px);
+    width: calc(85vw - 145px);
     opacity: 1;
     visibility: visible;
     pointer-events: all;
@@ -658,7 +658,7 @@
   }
 
   .mobile-search .search-form.search-expanded .search-button {
-    color: #449df0;
+    color: #188ffe;
   }
 
   .mobile-search .search-button i {

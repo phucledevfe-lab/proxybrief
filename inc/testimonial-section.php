@@ -93,7 +93,7 @@ function render_testimonial_metabox($post)
             color: #1d2327;
             margin: 0 0 20px 0;
             padding-bottom: 15px;
-            border-bottom: 3px solid #2271b1;
+            border-bottom: 3px solid #188ffe;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -138,7 +138,7 @@ function render_testimonial_metabox($post)
 
         .form-field input:focus,
         .form-field textarea:focus {
-            border-color: #2271b1;
+            border-color: #188ffe;
             outline: none;
             box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.1);
         }
@@ -177,7 +177,7 @@ function render_testimonial_metabox($post)
 
         .testimonial-preview {
             background: linear-gradient(135deg, #f0f6fc 0%, #e3f2fd 100%);
-            border: 2px solid #2271b1;
+            border: 2px solid #188ffe;
             padding: 20px;
             border-radius: 12px;
             margin-top: 20px;
@@ -186,7 +186,7 @@ function render_testimonial_metabox($post)
         .preview-title {
             font-size: 14px;
             font-weight: 700;
-            color: #2271b1;
+            color: #188ffe;
             margin-bottom: 15px;
             display: flex;
             align-items: center;
@@ -423,12 +423,23 @@ function save_testimonial_metabox($post_id)
     // Save data
     if (isset($_POST['testimonial_data'])) {
         $testimonial_data = array(
-            'author_name' => sanitize_text_field($_POST['testimonial_data']['author_name']),
-            'author_role' => sanitize_text_field($_POST['testimonial_data']['author_role']),
+            'author_name' => sanitize_text_field(
+                wp_unslash($_POST['testimonial_data']['author_name'])
+            ),
+            'author_role' => sanitize_text_field(
+                wp_unslash($_POST['testimonial_data']['author_role'])
+            ),
             'rating' => intval($_POST['testimonial_data']['rating']),
-            'comment' => sanitize_textarea_field($_POST['testimonial_data']['comment']),
-            'date' => sanitize_text_field($_POST['testimonial_data']['date'])
+            'comment' => wp_kses_post(
+                wp_unslash($_POST['testimonial_data']['comment'])
+            ),
+            'date' => sanitize_text_field(
+                wp_unslash($_POST['testimonial_data']['date'])
+            )
         );
+
+        update_post_meta($post_id, '_testimonial_data', $testimonial_data);
+
 
         update_post_meta($post_id, '_testimonial_data', maybe_serialize($testimonial_data));
     }
